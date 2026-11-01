@@ -29,10 +29,71 @@ let
       pkgs.jq
       pkgs.nftables
       pkgs.util-linux
+      pkgs.networkmanager
+      pkgs.coreutils
+      pkgs.gnugrep
     ];
     text = builtins.replaceStrings [ "@cgroup@" "@rules@" ] [ cgroup (toString rules) ] (
       builtins.readFile ./refresh.sh
     );
+  };
+  directDns = pkgs.writeShellApplication {
+    name = "novpn-direct-dns";
+    runtimeInputs = [ pkgs.bubblewrap ];
+    text =
+      builtins.replaceStrings
+        [ "@nsswitch@" ]
+        [
+          (toString (
+            pkgs.writeText "novpn-nsswitch.conf" ''
+              passwd: files systemd
+              group: files systemd
+              hosts: files dns
+              networks: files
+              services: files
+              protocols: files
+            ''
+          ))
+        ]
+        (builtins.readFile ./direct-dns.sh);
+  };
+  yandex = import ../../packages/yandex-browser.nix { inherit pkgs; };
+  browserSession = pkgs.writeShellApplication {
+    name = "novpn-browser-session";
+    runtimeInputs = [
+      config.systemd.package
+      pkgs.xdg-dbus-proxy
+      pkgs.coreutils
+    ];
+    text = builtins.readFile ./browser-session.sh;
+  };
+  yandexLauncher = pkgs.writeShellApplication {
+    name = "novpn-yandex";
+    runtimeInputs = [
+      config.systemd.package
+      pkgs.coreutils
+      pkgs.util-linux
+    ];
+    text = ''
+      export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+      export DBUS_SESSION_BUS_ADDRESS="''${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
+      systemctl --user start novpn-anchor.service
+      /run/wrappers/bin/sudo -n ${config.systemd.package}/bin/systemctl restart novpn-firewall.service
+      session=()
+      for var in DISPLAY WAYLAND_DISPLAY XAUTHORITY XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS; do
+        if [[ -v "$var" ]]; then session+=(--setenv="$var"); fi
+      done
+      # Each activation enters the slice, including requests to an existing window.
+      exec systemd-run --user --expand-environment=no --slice=novpn.slice --unit="yandex-novpn-$(uuidgen)" \
+        --collect --service-type=exec "''${session[@]}" \
+        ${pkgs.coreutils}/bin/env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
+        -u http_proxy -u https_proxy -u all_proxy \
+        CHROME_WRAPPER=/run/current-system/sw/bin/novpn-yandex \
+        CHROME_DESKTOP=yandex-browser.desktop CHROME_VERSION_EXTRA=stable \
+        ${lib.getExe browserSession} ${lib.getExe directDns} ${yandex}/bin/yandex-browser-unwrapped \
+        --user-data-dir="${config.users.users.${cfg.user}.home}/.config/yandex-browser-novpn" \
+        --no-proxy-server "$@"
+    '';
   };
   launcher = pkgs.writeShellApplication {
     name = "novpn-ff";
@@ -61,8 +122,9 @@ let
 in
 {
   options.services.novpn = {
-    enable = lib.mkEnableOption "a Firefox cgroup routed outside personal and corporate VPNs";
+    enable = lib.mkEnableOption "applications routed outside personal and corporate VPNs";
     user = lib.mkOption { type = lib.types.str; };
+    yandex.enable = lib.mkEnableOption "Yandex Browser with direct routing and uplink DNS";
   };
   config = lib.mkIf cfg.enable {
     assertions = [
@@ -71,9 +133,57 @@ in
         message = "services.novpn.user must have a fixed numeric uid";
       }
     ];
-    environment.systemPackages = [ launcher ];
+    environment.systemPackages = [
+      launcher
+      directDns
+      browserSession
+    ]
+    ++ lib.optionals cfg.yandex.enable [
+      yandexLauncher
+      (pkgs.makeDesktopItem {
+        name = "yandex-browser";
+        desktopName = "Yandex Browser (No VPN)";
+        genericName = "Web Browser";
+        comment = "Direct connection with Wi-Fi / physical uplink DNS";
+        exec = "${lib.getExe yandexLauncher} %U";
+        icon = "${yandex}/lib/yandex-browser/product_logo_128.png";
+        startupWMClass = "yandex-browser";
+        categories = [
+          "Network"
+          "WebBrowser"
+        ];
+        mimeTypes = [
+          "text/html"
+          "x-scheme-handler/http"
+          "x-scheme-handler/https"
+          "x-scheme-handler/yabrowser"
+        ];
+        extraConfig."Name[ru]" = "Яндекс Браузер (без VPN)";
+        actions = {
+          new-window = {
+            name = "New Window";
+            exec = "${lib.getExe yandexLauncher} --new-window %U";
+          };
+          new-private-window = {
+            name = "New Incognito Window";
+            exec = "${lib.getExe yandexLauncher} --incognito %U";
+          };
+        };
+      })
+    ];
+    environment.etc."opt/yandex/browser/policies/managed/novpn.json" = lib.mkIf cfg.yandex.enable {
+      text = builtins.toJSON {
+        DnsOverHttpsMode = "off";
+        ProxyMode = "direct";
+        BackgroundModeEnabled = false;
+      };
+    };
+    systemd.tmpfiles.rules = [ "d /run/novpn 0755 root root -" ];
     systemd.services.novpn-firewall = {
       description = "Direct network access for novpn.slice";
+      # Every desktop activation refreshes the cgroup match; rapid URL opens
+      # must not exhaust systemd's default five-start limit.
+      unitConfig.StartLimitIntervalSec = 0;
       after = [
         "NetworkManager.service"
         "firewalld.service"

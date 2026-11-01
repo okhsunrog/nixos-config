@@ -97,7 +97,7 @@ Native D-Bus/introspection libraries for migrated bindings are supplied through
 added. Package import checks do not establish that every optional SDK,
 converter backend or physical device integration works.
 
-## Firefox outside both VPNs
+## Browsers outside both VPNs
 
 `services.novpn` is implemented in `modules/novpn`. It retains the original
 host's cgroup-based design: `novpn.slice` sockets get mark `0xca6c`, rules 90/91
@@ -124,3 +124,25 @@ failure in this profile rather than silently using the VPN's resolver.
 policy rules, corporate split defaults, a physical default-route change, loss
 of the physical default, and cgroup recreation in disposable VMs with Firewalld.
 Actual Firefox GUI operation remains a check after booting NixOS.
+
+With `services.novpn.yandex.enable`, the sole Yandex desktop entry and both its
+window actions invoke `novpn-yandex`. Every invocation enters `novpn.slice` before
+the browser starts, including URL forwarding to an existing instance. Its profile
+is `~/.config/yandex-browser-novpn`; proxying and DoH are disabled by managed policy.
+The stable vendor deb is pinned by version and SHA-256 in `packages/yandex-browser.nix`.
+
+`novpn-direct-dns` gives the browser a private mount view of `/etc/resolv.conf`
+and `nsswitch.conf`, and hides the host nscd socket. It uses `hosts: files dns`
+so neither resolved nor nscd can send its lookups through the VPN. NetworkManager's
+DNS for the selected physical uplink is written atomically to `/run/novpn/resolv.conf`
+on the same dispatcher events as routing updates. A directory mount/symlink keeps
+those changes visible to running browsers. With no uplink DNS, a deliberately
+unreachable resolver prevents fallback to host/VPN DNS. The VM test also checks
+DNS with a competing VPN resolver, live DNS changes, and missing uplink DNS.
+
+Chromium's portal code normally moves its main process into a separate scope in
+`app.slice`, leaving existing children behind. `novpn-browser-session` proxies the
+session bus with all current named/activatable desktop services except the user
+systemd manager. This prevents that move, including for subsequently recreated
+network processes. Portal services and MPRIS remain available. The VM checks that
+the manager is inaccessible through the browser's bus while direct DNS still works.

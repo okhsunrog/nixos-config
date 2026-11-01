@@ -25,6 +25,7 @@
   services.novpn = {
     enable = true;
     user = "okhsunrog";
+    yandex.enable = true;
   };
 
   networking.hostName = "nova-nixos";
