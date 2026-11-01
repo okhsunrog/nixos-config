@@ -45,6 +45,18 @@ let
           focus-ring { off; }
           geometry-corner-radius 0
       }
+
+      // Keep dictation previews compact and separate from the scrolling layout.
+      window-rule {
+          match app-id=r#"^ru\.okhsunrog\.dictate-qt$"#
+          match app-id=r#"^ru\.okhsunrog\.dictate$"#
+          open-floating true
+          open-maximized false
+          open-maximized-to-edges false
+          open-fullscreen false
+          default-column-width { fixed 640; }
+          default-window-height { fixed 480; }
+      }
     '';
   defaults = lib.genAttrs [ "colors" "layout" "alttab" "binds" "input" ] (
     name:
