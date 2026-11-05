@@ -97,6 +97,8 @@ in
     "DMS_GTK_DATA_HOME=${config.home.homeDirectory}/.local/share/niri"
     "DMS_GTK_THEME_PREFIX=Dux-"
     "DMS_MANAGE_GTK=1"
+    # Open shell menus above other overlays, including interview hints.
+    "DMS_POPOUT_LAYER=overlay"
   ];
   # Seed a writable plugin configuration. Dux subsequently owns colorScheme
   # and iconTheme; other choices remain editable and survive rebuilds.
