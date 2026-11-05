@@ -78,6 +78,25 @@ its saved GTK appearance. The `dux-theming` check exercises both real Qt
 plugins, live palette changes, KDE color-scheme handling and GTK resource
 isolation; desktop-profile roundtrips are covered by `environments`.
 
+Shared private variables remain in `~/.config/environment.d/60-secrets.conf`
+(mode `0600`, outside Git and the Nix store). `session-environment.path` watches
+the file and refreshes the systemd user environment, D-Bus activation and Niri's
+spawn environment after saves, including atomic editor replacements. Niri reads
+a generated mode `0600` include under `$XDG_RUNTIME_DIR/session-environment`;
+the compositor does not restart. Dux launches and Rio's default login shell use
+`session-environment` before executing the requested program, so they also
+receive updates when their parent process predates the edit. This works with
+any login shell. It preserves explicitly configured Rio shells. Already running
+applications retain their own environment and need restarting to receive changes;
+the desktop session and laptop do not. `session-environment sync` also performs
+an explicit refresh. The `session-environment` check covers updates, removal,
+quoting and launches that race a save.
+
+Live Niri validation on November 5 exercised adding, changing and removing a
+probe variable through compositor launches, Dux desktop-entry launches and a
+fresh Rio window. The Rio loader also passed with POSIX sh and a parent lacking
+the API key. The compositor remained running throughout.
+
 Physical Niri validation on October 31 confirmed that Qt5/Qt6 use the real
 Breeze base style, not Qtengine's Fusion fallback. Kate's window and automatic
 editor theme were checked visually. Runtime GTK3/GTK4 probes followed both

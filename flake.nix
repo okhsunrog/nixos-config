@@ -216,6 +216,10 @@
           inherit pkgs;
           niri = self.packages.${system}.niri;
         };
+        session-environment = import ./tests/session-environment.nix {
+          inherit pkgs;
+          niri = self.packages.${system}.niri;
+        };
         private-inputs = import ./tests/private-inputs.nix { inherit pkgs; };
         environments = import ./tests/environments.nix {
           inherit pkgs;

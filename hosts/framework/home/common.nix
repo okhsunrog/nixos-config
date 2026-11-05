@@ -1,5 +1,6 @@
 { ... }:
 {
+  imports = [ ./session-environment.nix ];
   home.username = "okhsunrog";
   home.homeDirectory = "/home/okhsunrog";
   home.stateVersion = "26.05";

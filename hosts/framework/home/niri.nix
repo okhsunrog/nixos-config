@@ -32,6 +32,9 @@ let
       (builtins.readFile "${templates}/niri.kdl")
     + ''
 
+      // Refresh variables for compositor launches without restarting the session.
+      include optional=true "/run/user/1000/session-environment/niri.kdl"
+
       // Keep the media viewer above the chat instead of in the scrolling layout.
       window-rule {
           match app-id=r#"^com\.ayugram\.desktop$"# title="^Media viewer$"
@@ -100,6 +103,10 @@ in
     # Open shell menus above other overlays, including interview hints.
     "DMS_POPOUT_LAYER=overlay"
   ];
+  home.activation.duxSessionEnvironment = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${lib.escapeShellArg "${config.home.homeDirectory}/.local/bin/session-environment"} configure-dms \
+      ${lib.escapeShellArg "${config.home.homeDirectory}/.local/bin/session-environment"}
+  '';
   # Seed a writable plugin configuration. Dux subsequently owns colorScheme
   # and iconTheme; other choices remain editable and survive rebuilds.
   home.activation.duxQtDefaults = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
