@@ -58,6 +58,10 @@ let
         (builtins.readFile ./direct-dns.sh);
   };
   yandex = import ../../packages/yandex-browser.nix { inherit pkgs; };
+  yandexProfile = "${config.users.users.${cfg.user}.home}/.config/yandex-browser-novpn";
+  widevineHint = pkgs.writeText "yandex-widevine.json" (
+    builtins.toJSON { Path = "${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm"; }
+  );
   browserSession = pkgs.writeShellApplication {
     name = "novpn-browser-session";
     runtimeInputs = [
@@ -73,10 +77,23 @@ let
       config.systemd.package
       pkgs.coreutils
       pkgs.util-linux
+      pkgs.jq
     ];
     text = ''
       export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
       export DBUS_SESSION_BUS_ADDRESS="''${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
+      # Linux Yandex loads Widevine through the profile hint, not the bundled directory.
+      # Retain downloaded components; refresh our fallback when its store path changes.
+      cdm_dir="${yandexProfile}/WidevineCdm"
+      cdm_hint="$cdm_dir/latest-component-updated-widevine-cdm"
+      cdm_path=$(jq -er '.Path | select(type == "string")' "$cdm_hint" 2>/dev/null || true)
+      if [[ "$cdm_path" == /nix/store/* || ! -f "$cdm_path/manifest.json" || \
+            ! -f "$cdm_path/_platform_specific/linux_x64/libwidevinecdm.so" ]]; then
+        mkdir -p "$cdm_dir"
+        hint_tmp=$(mktemp "$cdm_dir/.widevine-hint.XXXXXX")
+        cp ${widevineHint} "$hint_tmp"
+        mv -f "$hint_tmp" "$cdm_hint"
+      fi
       systemctl --user start novpn-anchor.service
       /run/wrappers/bin/sudo -n ${config.systemd.package}/bin/systemctl restart novpn-firewall.service
       session=()
@@ -91,7 +108,7 @@ let
         CHROME_WRAPPER=/run/current-system/sw/bin/novpn-yandex \
         CHROME_DESKTOP=yandex-browser.desktop CHROME_VERSION_EXTRA=stable \
         ${lib.getExe browserSession} ${lib.getExe directDns} ${yandex}/bin/yandex-browser-unwrapped \
-        --user-data-dir="${config.users.users.${cfg.user}.home}/.config/yandex-browser-novpn" \
+        --user-data-dir="${yandexProfile}" \
         --disable-features=TouchpadOverscrollHistoryNavigation \
         --no-proxy-server "$@"
     '';

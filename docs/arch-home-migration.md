@@ -130,6 +130,20 @@ window actions invoke `novpn-yandex`. Every invocation enters `novpn.slice` befo
 the browser starts, including URL forwarding to an existing instance. Its profile
 is `~/.config/yandex-browser-novpn`; proxying and DoH are disabled by managed policy.
 The stable vendor deb is pinned by version and SHA-256 in `packages/yandex-browser.nix`.
+The package also includes GStreamer plugins and a pinned `libffmpeg.so` selected
+for its Chromium core using Yandex's
+[`codecs_snap.json`](https://browser-resources.s3.yandex.net/linux/codecs_snap.json).
+When updating Yandex, recheck the core version in its `update-ffmpeg` script and
+update the matching codec archive and hash together. The wrapper supplies the
+codec library and GStreamer search paths explicitly.
+
+Widevine comes from the pinned Nixpkgs `widevine-cdm`. The launcher maintains a
+fallback `WidevineCdm/latest-component-updated-widevine-cdm` hint in the browser
+profile, since Linux Yandex does not discover a bundled directory on its own.
+It retains a valid downloaded component and refreshes store-backed or missing
+hints to the installed fallback. Fully restart the browser after changing codecs
+or Widevine. Local codec/EME initialization does not validate a streaming
+service's license exchange or playback restrictions.
 
 `novpn-direct-dns` gives the browser a private mount view of `/etc/resolv.conf`
 and `nsswitch.conf`, and hides the host nscd socket. It uses `hosts: files dns`

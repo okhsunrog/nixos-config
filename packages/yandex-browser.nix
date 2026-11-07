@@ -2,6 +2,20 @@
 let
   # Reuse Chromium's library set from our pinned Nixpkgs, including dlopen deps.
   chrome = pkgs.google-chrome;
+  # Match Chromium 152 in this Yandex release using Yandex's codecs_snap.json.
+  codecs = pkgs.fetchurl {
+    url = "https://api.snapcraft.io/api/v1/snaps/download/XKEcBqPM06H1Z7zGOdG5fbICuf8NWK5R_3525.snap";
+    hash = "sha256-WlicBHfoxsU1vpmvuhx6MYfdJinpnlFHwaudDfgz3qE=";
+  };
+  gst = pkgs.gst_all_1;
+  gstPlugins = with gst; [
+    gst-plugins-base
+    gst-plugins-good
+    gst-plugins-bad
+    gst-plugins-ugly
+    gst-libav
+  ];
+  rpath = "${chrome.rpath}:${pkgs.lib.makeLibraryPath ([ gst.gstreamer ] ++ gstPlugins)}";
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "yandex-browser";
@@ -13,6 +27,7 @@ pkgs.stdenvNoCC.mkDerivation {
   nativeBuildInputs = [
     pkgs.makeWrapper
     pkgs.patchelf
+    pkgs.squashfsTools
   ];
   inherit (chrome) buildInputs;
   dontStrip = true;
@@ -25,14 +40,23 @@ pkgs.stdenvNoCC.mkDerivation {
     mkdir -p "$out/lib" "$out/bin" "$out/share"
     cp -a opt/yandex/browser "$out/lib/yandex-browser"
     cp -a usr/share/icons "$out/share/"
+    unsquashfs -cat ${codecs} usr/lib/chromium-browser/libffmpeg.so \
+      > "$out/lib/yandex-browser/libffmpeg.so"
+    chmod u+w "$out/lib/yandex-browser/libffmpeg.so"
+    patchelf --set-rpath '${rpath}:$ORIGIN' "$out/lib/yandex-browser/libffmpeg.so"
+    ln -s ${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm "$out/lib/yandex-browser/WidevineCdm"
     for elf in "$out/lib/yandex-browser"/*; do
       if ${pkgs.patchelf}/bin/patchelf --print-interpreter "$elf" >/dev/null 2>&1; then
         ${pkgs.patchelf}/bin/patchelf --set-interpreter ${pkgs.stdenv.cc.bintools.dynamicLinker} \
-          --set-rpath '${chrome.rpath}:$ORIGIN' "$elf"
+          --set-rpath '${rpath}:$ORIGIN' "$elf"
       fi
     done
     makeWrapper "$out/lib/yandex-browser/yandex_browser" "$out/bin/yandex-browser-unwrapped" \
-      --prefix LD_LIBRARY_PATH : "${chrome.rpath}:$out/lib/yandex-browser" \
+      --prefix LD_LIBRARY_PATH : "${rpath}:$out/lib/yandex-browser" \
+      --set FOUND_FFMPEG 1 \
+      --set THE_BEST_FFMPEG_LIBRARY "$out/lib/yandex-browser/libffmpeg.so" \
+      --set GST_PLUGIN_SYSTEM_PATH_1_0 "${pkgs.lib.makeSearchPath "lib/gstreamer-1.0" gstPlugins}" \
+      --set GST_PLUGIN_SCANNER "${gst.gstreamer}/libexec/gstreamer-1.0/gst-plugin-scanner" \
       --prefix XDG_DATA_DIRS : "$XDG_ICON_DIRS:$GSETTINGS_SCHEMAS_PATH:/run/opengl-driver/share"
     runHook postInstall
   '';
