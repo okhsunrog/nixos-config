@@ -217,7 +217,11 @@ class RebuildStages(unittest.TestCase):
                 ),
             )
         )
-        shutil.copyfile(runner, self.root / "scripts/rebuild-framework.sh")
+        # The disposable fixture models NixOS even inside the build sandbox.
+        (self.root / "NIXOS").touch()
+        (self.root / "scripts/rebuild-framework.sh").write_text(
+            runner.read_text().replace("/etc/NIXOS", str(self.root / "NIXOS"))
+        )
         self.write(
             "scripts/prefetch-framework-inputs.sh",
             'echo prefetch >> "$REBUILD_LOG"; exit "${FAIL_PREFETCH:-0}"',
@@ -231,29 +235,85 @@ class RebuildStages(unittest.TestCase):
             'echo prepare-efi >> "$REBUILD_LOG"; exit "${FAIL_EFI_SIGN:-0}"',
         )
         self.write("bin/sudo", 'exec "$@"')
-        self.write("bin/uv", 'echo preflight >> "$REBUILD_LOG"; exit "${FAIL_PREFLIGHT:-0}"')
+        self.write("bin/uv", '''
+echo "preflight $*" >> "$REBUILD_LOG"
+if [[ $* == *system/etc/framework-environments.json* ]]; then
+    exit "${FAIL_FINAL_PREFLIGHT:-${FAIL_PREFLIGHT:-0}}"
+fi
+exit "${FAIL_PREFLIGHT:-0}"
+''')
+        self.write("bin/jq", '''
+args=("$@")
+if [[ ${args[-1]} == /run/current-system/etc/framework-environments.json ]]; then
+    args[-1]=$REBUILD_ACTIVE_MANIFEST
+fi
+exec "$REAL_JQ" "${args[@]}"
+''')
+        self.write("bin/readlink", '''
+args=("$@")
+if [[ ${args[-1]} == /nix/var/nix/profiles/system ]]; then
+    args[-1]=$REBUILD_PROFILE
+fi
+exec "$REAL_READLINK" "${args[@]}"
+''')
+        self.write("bin/nix-env", '''
+echo "nix-env $*" >> "$REBUILD_LOG"
+ln -sfn "${!#}" "$REBUILD_PROFILE"
+''')
+        (self.root / "parent-system/bin").mkdir(parents=True)
+        (self.root / "parent-system/etc").mkdir()
+        (self.root / "parent-system/specialisation").mkdir()
+        (self.root / "niri-system/bin").mkdir(parents=True)
+        (self.root / "niri-system/etc").mkdir()
+        (self.root / "parent-system/specialisation/niri").symlink_to(self.root / "niri-system")
+        self.write("parent-system/bin/switch-to-configuration", '''
+echo "parent $*" >> "$REBUILD_LOG"
+if [[ $1 == dry-activate ]]; then exit "${FAIL_DRY_ACTIVATE:-0}"; fi
+exit "${FAIL_PARENT_ACTIVATE:-0}"
+''')
+        self.write("niri-system/bin/switch-to-configuration", '''
+echo "niri $*" >> "$REBUILD_LOG"
+if [[ $1 == dry-activate ]]; then exit "${FAIL_DRY_ACTIVATE:-0}"; fi
+exit "${FAIL_CHILD_ACTIVATE:-0}"
+''')
         self.write(
             "bin/nix",
             """
 echo "nix $*" >> "$REBUILD_LOG"
 if [[ $1 == build ]]; then
     if [[ $2 == *frameworkEnvironments ]]; then
-        ln -sfn "$PWD/plan" result-environments
+        if [[ $2 == *specialisation* ]]; then
+            exit_status=${FAIL_SPECIALISATION:-0}
+            if [[ $exit_status != 0 ]]; then exit "$exit_status"; fi
+            ln -sfn "$PWD/niri-system/etc/framework-environments.json" result-environments
+        else
+            ln -sfn "$PWD/parent-system/etc/framework-environments.json" result-environments
+        fi
     elif [[ $2 == *frameworkModuleSigningPlan ]]; then
         ln -sfn "$PWD/plan" result-module-signing
     elif [[ $2 == *frameworkEfiPlan ]]; then
         ln -sfn "$PWD/plan" result-efi-plan
         exit "${FAIL_EFI_BUILD:-0}"
     else
-        exit "${FAIL_BUILD:-0}"
+        if [[ ${FAIL_BUILD:-0} != 0 ]]; then exit "$FAIL_BUILD"; fi
+        ln -sfn "$PWD/parent-system" result-framework
     fi
 fi
 """,
         )
         (self.root / "plan").write_text("disposable plan")
+        for name, current in (("parent-system", "kde"), ("niri-system", "niri")):
+            (self.root / name / "etc/framework-environments.json").write_text(json.dumps({"current": current}))
+        (self.root / "active.json").write_text(json.dumps({"current": "niri"}))
+        (self.root / "old-system").mkdir()
+        (self.root / "profile").symlink_to(self.root / "old-system")
         self.env = os.environ | {
             "PATH": str(self.root / "bin") + os.pathsep + os.environ["PATH"],
             "REBUILD_LOG": str(self.root / "log"),
+            "REBUILD_ACTIVE_MANIFEST": str(self.root / "active.json"),
+            "REBUILD_PROFILE": str(self.root / "profile"),
+            "REAL_JQ": shutil.which("jq"),
+            "REAL_READLINK": shutil.which("readlink"),
         }
 
     def write(self, name, body):
@@ -261,9 +321,9 @@ fi
         file.write_text(f"#!{shutil.which('bash')}\nset -euo pipefail\n" + body + "\n")
         file.chmod(0o755)
 
-    def run_stage(self, **environment):
+    def run_stage(self, action="build", **environment):
         return subprocess.run(
-            ["bash", self.root / "scripts/rebuild-framework.sh", "build"],
+            ["bash", self.root / "scripts/rebuild-framework.sh", action],
             cwd=self.root,
             env=self.env | environment,
             capture_output=True,
@@ -315,6 +375,83 @@ fi
         self.assertIn("prepare-efi", log)
         self.assertNotIn("system.build.toplevel", log)
         self.assertNotIn("switch-to-configuration", log)
+
+    def test_niri_switch_keeps_parent_profile_and_activates_niri(self):
+        result = self.run_stage("switch")
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        log = (self.root / "log").read_text()
+        self.assertIn('specialisation."niri".configuration.system.build.frameworkEnvironments', log)
+        preflights = [line for line in log.splitlines() if line.startswith("preflight ")]
+        self.assertEqual(len(preflights), 2)
+        self.assertTrue(all("niri-system/etc/framework-environments.json" in line for line in preflights))
+        self.assertIn("niri dry-activate\n", log)
+        self.assertIn("parent boot\nniri test\n", log)
+        self.assertNotIn("parent switch", log)
+        self.assertEqual((self.root / "profile").resolve(), self.root / "parent-system")
+
+    def test_kde_switch_activates_parent(self):
+        (self.root / "active.json").write_text(json.dumps({"current": "kde"}))
+        result = self.run_stage("switch")
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        log = (self.root / "log").read_text()
+        self.assertNotIn("specialisation", log)
+        self.assertIn("parent dry-activate\n", log)
+        self.assertIn("parent switch\n", log)
+        self.assertNotIn("niri test", log)
+
+    def test_boot_and_build_do_not_depend_on_running_desktop(self):
+        (self.root / "active.json").unlink()
+        for action in ("boot", "build"):
+            with self.subTest(action=action):
+                result = self.run_stage(action)
+                self.assertEqual(result.returncode, 0, result.stderr.decode())
+        log = (self.root / "log").read_text()
+        self.assertNotIn("specialisation", log)
+        self.assertNotIn("dry-activate", log)
+        self.assertIn("parent boot\n", log)
+
+    def test_missing_or_invalid_desktop_never_installs(self):
+        for data in ({}, {"current": "../kde"}):
+            with self.subTest(data=data):
+                (self.root / "active.json").write_text(json.dumps(data))
+                result = self.run_stage("switch")
+                self.assertNotEqual(result.returncode, 0)
+        log = (self.root / "log").read_text()
+        self.assertNotIn("sign\n", log)
+        self.assertNotIn("nix-env", log)
+
+    def test_missing_specialisation_never_falls_back_to_parent(self):
+        result = self.run_stage("switch", FAIL_SPECIALISATION="48")
+        self.assertEqual(result.returncode, 48)
+        log = (self.root / "log").read_text()
+        self.assertNotIn("sign\n", log)
+        self.assertNotIn("nix-env", log)
+
+    def test_final_preflight_failure_never_changes_profile(self):
+        result = self.run_stage("switch", FAIL_FINAL_PREFLIGHT="49")
+        self.assertEqual(result.returncode, 49)
+        log = (self.root / "log").read_text()
+        self.assertNotIn("nix-env", log)
+
+    def test_dry_activate_failure_never_changes_profile(self):
+        result = self.run_stage("switch", FAIL_DRY_ACTIVATE="50")
+        self.assertEqual(result.returncode, 50)
+        self.assertEqual((self.root / "profile").resolve(), self.root / "old-system")
+
+    def test_boot_install_failure_restores_profile_without_activating_child(self):
+        result = self.run_stage("switch", FAIL_PARENT_ACTIVATE="51")
+        self.assertNotEqual(result.returncode, 0)
+        log = (self.root / "log").read_text()
+        self.assertIn("parent boot\n", log)
+        self.assertNotIn("niri test", log)
+        self.assertEqual((self.root / "profile").resolve(), self.root / "old-system")
+
+    def test_child_activation_failure_restores_parent_profile_pointer(self):
+        result = self.run_stage("switch", FAIL_CHILD_ACTIVATE="52")
+        self.assertNotEqual(result.returncode, 0)
+        log = (self.root / "log").read_text()
+        self.assertIn("parent boot\nniri test\n", log)
+        self.assertEqual((self.root / "profile").resolve(), self.root / "old-system")
 
 
 if __name__ == "__main__":

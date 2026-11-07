@@ -25,6 +25,17 @@ flock -n 9 || { echo 'Another Framework rebuild is already running.' >&2; exit 1
 "$repo/scripts/prefetch-framework-inputs.sh"
 base="$repo#nixosConfigurations.framework.config"
 nix build "$base.system.build.frameworkEnvironments" --out-link result-environments "$@"
+specialisation=
+if [[ $action == switch ]]; then
+    desktop=$(jq -er '.current | select(type == "string") | select(test("^[a-z][a-z0-9_-]*$"))' \
+        /run/current-system/etc/framework-environments.json)
+    primary=$(jq -er '.current' result-environments)
+    if [[ $desktop != "$primary" ]]; then
+        specialisation=$desktop
+        nix build "$base.specialisation.\"$specialisation\".configuration.system.build.frameworkEnvironments" \
+            --out-link result-environments "$@"
+    fi
+fi
 sudo "$(command -v uv)" run --offline --no-cache --no-project --no-managed-python \
     "$repo/modules/framework-environments/home.py" \
     --manifest "$(readlink -e result-environments)" preflight --action "$action"
@@ -38,21 +49,34 @@ nix build "$base.system.build.frameworkEfiPlan" --out-link result-efi-plan "$@"
 sudo "$repo/scripts/prepare-framework-loader.sh" "$(readlink -e result-efi-plan)"
 nix build "$base.system.build.toplevel" --out-link result-framework "$@"
 system=$(readlink -e result-framework)
+activation=$system
+if [[ -n $specialisation ]]; then
+    activation=$(readlink -e "$system/specialisation/$specialisation")
+fi
 # Recheck the exact closure and live mount after a potentially long build.
 sudo "$(command -v uv)" run --offline --no-cache --no-project --no-managed-python \
     "$repo/modules/framework-environments/home.py" \
-    --manifest "$system/etc/framework-environments.json" preflight --action "$action"
+    --manifest "$activation/etc/framework-environments.json" preflight --action "$action"
 if [[ $action == build ]]; then
     echo "Built $system; the installed system is unchanged."
     exit 0
 fi
 if [[ $action == switch ]]; then
-    sudo "$system/bin/switch-to-configuration" dry-activate
+    sudo "$activation/bin/switch-to-configuration" dry-activate
 fi
+install_configuration() {
+    if [[ -n $specialisation ]]; then
+        # Publish the complete generation, then activate only the current desktop.
+        sudo "$system/bin/switch-to-configuration" boot || return "$?"
+        sudo "$activation/bin/switch-to-configuration" test
+    else
+        sudo "$system/bin/switch-to-configuration" "$action"
+    fi
+}
 previous=$(readlink -e /nix/var/nix/profiles/system || true)
 sudo nix-env --profile /nix/var/nix/profiles/system --set "$system"
-if sudo "$system/bin/switch-to-configuration" "$action"; then
-    echo "Installed $system ($action)."
+if install_configuration; then
+    echo "Installed $system ($action); activation target: $activation."
 else
     # Restore only the pointer we changed, never a concurrently selected system.
     if [[ -n $previous && $(readlink -e /nix/var/nix/profiles/system) == "$system" ]]; then

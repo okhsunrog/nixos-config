@@ -7,6 +7,7 @@ pkgs.runCommand "framework-module-signing-tests"
       pkgs.openssl
       pkgs.bash
       pkgs.util-linux
+      pkgs.jq
     ];
     FRAMEWORK_SIGNING_SCRIPT = ../scripts/sign-framework-modules.py;
     FRAMEWORK_REBUILD_SCRIPT = ../scripts/rebuild-framework.sh;

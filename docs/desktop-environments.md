@@ -166,6 +166,14 @@ The check is also registered with NixOS `system.preSwitchChecks`, covering
 direct `switch-to-configuration` calls as well as the rebuild wrapper.
 Same-profile rebuilds remain supported.
 
+`scripts/rebuild-framework.sh switch` selects the desktop from the active
+system manifest. In KDE it switches to the parent configuration; in Niri it
+checks the Niri manifest, installs the complete parent generation for boot,
+then activates its Niri specialisation with `test`. The system profile retains
+the parent generation and both boot choices. A missing specialisation or a
+failed home/profile check stops the rebuild without falling back to KDE.
+The `boot` and `build` actions continue to target the complete parent generation.
+
 Version 1 manifests and separate-home preparation remain readable. The helper
 never destroys datasets. Retain `novafs/nixos0/data/home-niri` and its snapshots
 until the user explicitly retires them; old generations can still reference
