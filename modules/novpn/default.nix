@@ -92,6 +92,7 @@ let
         CHROME_DESKTOP=yandex-browser.desktop CHROME_VERSION_EXTRA=stable \
         ${lib.getExe browserSession} ${lib.getExe directDns} ${yandex}/bin/yandex-browser-unwrapped \
         --user-data-dir="${config.users.users.${cfg.user}.home}/.config/yandex-browser-novpn" \
+        --disable-features=TouchpadOverscrollHistoryNavigation \
         --no-proxy-server "$@"
     '';
   };
