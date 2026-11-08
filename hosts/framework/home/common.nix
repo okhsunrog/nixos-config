@@ -1,6 +1,9 @@
 { ... }:
 {
-  imports = [ ./session-environment.nix ];
+  imports = [
+    ./session-environment.nix
+    ./kwin-mcp.nix
+  ];
   home.username = "okhsunrog";
   home.homeDirectory = "/home/okhsunrog";
   home.stateVersion = "26.05";

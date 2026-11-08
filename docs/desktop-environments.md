@@ -52,6 +52,22 @@ variables are selected by the Niri system/session configuration, without
 changing the shared default cursor or shell startup files. The Niri config
 retains its writable generated includes and GUI preferences.
 
+## Isolated desktop automation
+
+`~/.local/bin/kwin-mcp-nix` wraps the uv-installed kwin-mcp server with the
+pinned KWin, AT-SPI launcher, libei and GI typelibs. MCP clients should select
+this executable instead of uv's plain `kwin-mcp` entrypoint. The wrapper is
+shared by KDE and Niri; it does not require changing the active desktop.
+
+Clients that filter environment variables get a process-local generic Qt
+theme, avoiding a Qt KDE-theme crash during virtual KWin startup. An explicitly
+inherited platform theme is preserved. This changes no desktop theme files.
+
+Temporary files default to `~/tmp_zfs/codex_tmp/kwin-mcp`; `KWIN_MCP_TMPDIR`
+overrides that directory. Use virtual sessions with `isolate_home=true` to keep
+application settings separate, and stop the session after testing. Restart an
+already-running MCP connection after selecting the launcher.
+
 ## Independent application themes
 
 In the Niri specialisation Dux owns GTK and Qt colors. Both Qt5 and Qt6 load
