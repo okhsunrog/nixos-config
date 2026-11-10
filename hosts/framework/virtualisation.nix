@@ -5,6 +5,8 @@
   ...
 }:
 {
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+
   virtualisation.docker.enable = true;
   # Floppa's tunnel MTU is 1280. Larger container MSS values stall downloads
   # through the tunnel, even though TCP connects and host networking works.
