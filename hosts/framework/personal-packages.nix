@@ -21,5 +21,6 @@ in
     rio
     (pkgs.callPackage ../../packages/chatgpt.nix { })
     orcaSlicer
+    (import ../../packages/solidcraft-bin.nix { inherit pkgs; })
   ];
 }

@@ -183,6 +183,7 @@
         installer = pkgs.nixos-install-tools;
         boot-environment-test = zbm-rs.checks.${system}.native-nixos;
         flyline = import ./packages/flyline.nix { inherit pkgs; };
+        solidcraft = import ./packages/solidcraft-bin.nix { inherit pkgs; };
         kwin-mcp-launcher = import ./packages/kwin-mcp-launcher.nix { inherit pkgs; };
         inherit (pkgs) age sops;
       };
