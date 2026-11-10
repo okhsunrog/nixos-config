@@ -52,6 +52,9 @@ variables are selected by the Niri system/session configuration, without
 changing the shared default cursor or shell startup files. The Niri config
 retains its writable generated includes and GUI preferences.
 
+Variable storage, shell startup, live refresh and the scope of each launch path
+are documented in [User environment](environment.md).
+
 ## Isolated desktop automation
 
 `~/.local/bin/kwin-mcp-nix` wraps the uv-installed kwin-mcp server with the
@@ -93,25 +96,6 @@ Qt platform variables and these Dux controls are confined to Niri. The shared
 its saved GTK appearance. The `dux-theming` check exercises both real Qt
 plugins, live palette changes, KDE color-scheme handling and GTK resource
 isolation; desktop-profile roundtrips are covered by `environments`.
-
-Shared private variables remain in `~/.config/environment.d/60-secrets.conf`
-(mode `0600`, outside Git and the Nix store). `session-environment.path` watches
-the file and refreshes the systemd user environment, D-Bus activation and Niri's
-spawn environment after saves, including atomic editor replacements. Niri reads
-a generated mode `0600` include under `$XDG_RUNTIME_DIR/session-environment`;
-the compositor does not restart. Dux launches and Rio's default login shell use
-`session-environment` before executing the requested program, so they also
-receive updates when their parent process predates the edit. This works with
-any login shell. It preserves explicitly configured Rio shells. Already running
-applications retain their own environment and need restarting to receive changes;
-the desktop session and laptop do not. `session-environment sync` also performs
-an explicit refresh. The `session-environment` check covers updates, removal,
-quoting and launches that race a save.
-
-Live Niri validation on November 5 exercised adding, changing and removing a
-probe variable through compositor launches, Dux desktop-entry launches and a
-fresh Rio window. The Rio loader also passed with POSIX sh and a parent lacking
-the API key. The compositor remained running throughout.
 
 Physical Niri validation on October 31 confirmed that Qt5/Qt6 use the real
 Breeze base style, not Qtengine's Fusion fallback. Kate's window and automatic

@@ -36,6 +36,10 @@ Dux 2.0 suite, including its greeter, search, monitor, calendar and file manager
 Nextcloud and tmp_zfs retain their normal paths. Use `framework-home status` to
 inspect dependencies and `framework-rebuild boot` to prepare a reboot.
 
+The [user environment reference](docs/environment.md) describes where ordinary
+variables and private API keys live, shell startup, automatic refresh for new
+Niri/Dux/Rio launches, supported scopes and diagnostics.
+
 ## Build and verify
 
 From Arch, where Nix is already installed:

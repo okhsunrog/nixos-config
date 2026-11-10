@@ -26,6 +26,10 @@ flowchart TD
 
 ## Runtime and recovery keys
 
+Personal user-session API keys and their live refresh are documented in
+[User environment](environment.md). They use a local private file, independently
+of the SOPS-managed system-service credentials described here.
+
 `framework.enc.json` holds password hashes, a Forgejo read token, the Orbit
 environment and a signing-key recovery section. The age private key is never
 committed, copied into a derivation, or included in initramfs. Mode `000` does
