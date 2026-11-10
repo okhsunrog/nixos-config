@@ -3,7 +3,7 @@
 `packages/chatgpt.nix` adapts the existing Nixpkgs `chatgpt` package for the
 Framework host. `personal-packages.nix` installs it declaratively.
 
-The official x86-64 Debian payload is pinned to version `26.1013.40934` and its
+The official x86-64 Debian payload is pinned to version `26.1103.60933` and its
 SHA-256. It is fetched directly from the versioned upstream URL; the local Arch
 build directory and Forgejo Packages are not build inputs. Nixpkgs supplies ELF,
 GTK/Qt and runtime-library fixups, desktop integration and its packaged helper
@@ -30,6 +30,15 @@ package-manager integration. An earlier system generation provides a rollback.
 
 Upstream Linux installation documentation:
 <https://learn.chatgpt.com/docs/linux/linux-app>.
+
+## Update validation, 2026-11-11
+
+Updated to `26.1103.60933` from the official stable APT index. The Framework
+configuration built successfully; all native library dependencies resolved and
+the package's install-time version check passed. Activation preserved the Niri
+specialization, and the installed launcher reports `26.1103.60933`. The existing
+app process was left running; startup and plugin behavior in the new release
+have not been checked in the live desktop session.
 
 ## Host validation, 2026-10-19
 
