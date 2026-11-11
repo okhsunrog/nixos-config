@@ -211,10 +211,10 @@ integration. Its build runs terminal, backend/configuration and VT tests. Rio is
 installed in both KDE and Niri; Niri's Super+Enter launches Rio and Foot remains
 available. Existing user Rio configuration is preserved.
 
-## SolidCraft nightly
+## SolidCraft
 
 `packages/solidcraft-bin.nix` pins the official x86_64 Linux binaries from
-`v0.40.0-nightly.20261110.117.1` with the archive's published SHA256. It installs
+`v0.40.0-rc.4` with the archive's published SHA256. It installs
 the GUI, CLI, desktop entry, MIME definitions and icons without compiling Rust.
 Both KDE and Niri receive it through the Framework personal package list.
 The wrappers provide Wayland/X11, Vulkan/EGL and D-Bus runtime libraries while
@@ -226,12 +226,9 @@ nix run .#solidcraft -- ~/code/luckfox-camera-mount/models/case-v2-assembly.sc
 nix run .#solidcraft -- --version
 ```
 
-The nightly's GUI title shows the full nightly version; `--version` in both
-executables still prints the Cargo workspace version `0.40.0-rc.3`. The fixed
-release URL and archive hash identify the chosen build. Package install checks
-exercise both executables. The GUI opened the camera assembly in an isolated
-KWin Wayland session with Vulkan; CLI regeneration preserved the case and saddle
-volumes/bounds and passed STL and assembly-interference checks on a project copy.
+Package install checks verify the version of both executables. rc.4 writes
+SolidCraft design format 52; keep a copy before resaving if older versions
+need to open the design.
 Adding or building this package does not activate a new system generation.
 
 ## Rebuild and recovery

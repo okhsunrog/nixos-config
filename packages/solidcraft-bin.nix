@@ -17,11 +17,11 @@ let
 in
 pkgs.stdenvNoCC.mkDerivation rec {
   pname = "solidcraft-bin";
-  version = "0.40.0-nightly.20261110.117.1";
+  version = "0.40.0-rc.4";
 
   src = pkgs.fetchurl {
     url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-8E/XxZhS4+ZtRHLmCh+uvdZNzhI3bXL+1yFLlXnnF2c=";
+    hash = "sha256-ilRqzxR02e5uLPUoaxRMh9JptiS10Ihx5Bay87avdr0=";
   };
 
   nativeBuildInputs = with pkgs; [
@@ -57,15 +57,13 @@ pkgs.stdenvNoCC.mkDerivation rec {
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
-    # This nightly's --version still reports the Cargo workspace version.
-    # The release tag and fixed archive hash above identify the nightly build.
-    "$out/bin/solidcraft" --version | grep -Fx 'solidcraft 0.40.0-rc.3'
-    "$out/bin/solidcraft-cli" --version | grep -Fx 'solidcraft-cli 0.40.0-rc.3'
+    "$out/bin/solidcraft" --version | grep -Fx 'solidcraft ${version}'
+    "$out/bin/solidcraft-cli" --version | grep -Fx 'solidcraft-cli ${version}'
     runHook postInstallCheck
   '';
 
   meta = {
-    description = "SolidCraft parametric CAD, pinned official nightly binaries";
+    description = "SolidCraft parametric CAD, pinned official binaries";
     homepage = "https://github.com/tangency-labs/solidcraft";
     license = with pkgs.lib.licenses; [
       mit
