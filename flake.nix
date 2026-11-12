@@ -56,7 +56,7 @@
       url = "github:niri-wm/niri/fcbc971cf49a987b1e8d5ff1d64da6b1f61a1787";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    zbm-rs.url = "github:okhsunrog/zbm-rs/25d9c2ff2a2fd45ae252d0946f6eee502d08c7ef";
+    zbm-rs.url = "github:okhsunrog/zbm-rs/20b6740a8845faf143a357cff7835587718fc740";
     # Independently pinned cancellation-only baseline; ordinary updates to the
     # main loader must not move this input or replace the known-good EFI slot.
     zbm-rescue.url = "github:okhsunrog/zbm-rs/9e51e993c58899a185c3b587ff9ba707604c67e7";

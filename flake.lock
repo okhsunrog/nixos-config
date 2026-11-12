@@ -554,7 +554,7 @@
       "flake": false,
       "locked": {
         "lastModified": 1,
-        "narHash": "sha256-10TmgP6zVQJn/3gKZF2tcaMk/d8c4Ual6W6Q70vxSpo=",
+        "narHash": "sha256-Rq1HUSFzGLYzC/vdW4wqToPrqA8Xx6b2AJBUujGYe54=",
         "path": "/var/lib/zbm-rs-public/framework-modules",
         "type": "path"
       },
@@ -644,17 +644,17 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1793995104,
-        "narHash": "sha256-5MnbF/w3X+QG88vGtP5v6ZIKBTWV/4CaCsxXOUNOLUY=",
+        "lastModified": 1794489528,
+        "narHash": "sha256-niACr8MfCsnaRDn0A1u8O2j+oqDUWxdDPvt2RBTcYns=",
         "owner": "okhsunrog",
         "repo": "zbm-rs",
-        "rev": "25d9c2ff2a2fd45ae252d0946f6eee502d08c7ef",
+        "rev": "20b6740a8845faf143a357cff7835587718fc740",
         "type": "github"
       },
       "original": {
         "owner": "okhsunrog",
         "repo": "zbm-rs",
-        "rev": "25d9c2ff2a2fd45ae252d0946f6eee502d08c7ef",
+        "rev": "20b6740a8845faf143a357cff7835587718fc740",
         "type": "github"
       }
     },
