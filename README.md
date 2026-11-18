@@ -217,8 +217,9 @@ available. Existing user Rio configuration is preserved.
 `v0.41.0` with the archive's published SHA256. It installs
 the GUI, CLI, desktop entry, MIME definitions and icons without compiling Rust.
 Both KDE and Niri receive it through the Framework personal package list.
-The wrappers provide Wayland/X11, Vulkan/EGL and D-Bus runtime libraries while
-using the system graphics drivers from `/run/opengl-driver`.
+The executables' RUNPATH provides the Wayland/X11, Vulkan/EGL and D-Bus
+libraries they load at runtime, plus the system graphics drivers from
+`/run/opengl-driver`, without an inherited `LD_LIBRARY_PATH`.
 
 ```sh
 nix build .#solidcraft

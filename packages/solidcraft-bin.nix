@@ -44,10 +44,14 @@ pkgs.stdenvNoCC.mkDerivation rec {
     runHook postInstall
   '';
 
+  # The executables dlopen Wayland/X11, Vulkan/EGL and D-Bus themselves, and
+  # dlopen honours their RUNPATH. Unlike LD_LIBRARY_PATH it is not inherited
+  # by spawned programs such as zenity or xdg-open targets.
+  runtimeDependencies = runtimeLibraries;
+  appendRunpaths = [ "/run/opengl-driver/lib" ];
   postFixup = ''
     for executable in solidcraft solidcraft-cli; do
       wrapProgram "$out/bin/$executable" \
-        --prefix LD_LIBRARY_PATH : "${pkgs.lib.makeLibraryPath runtimeLibraries}:/run/opengl-driver/lib" \
         --suffix PATH : "${pkgs.lib.makeBinPath [ pkgs.zenity ]}" \
         --set-default XDG_DATA_DIRS /usr/local/share:/usr/share \
         --prefix XDG_DATA_DIRS : "$out/share:/run/opengl-driver/share"
