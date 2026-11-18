@@ -84,6 +84,13 @@ in
       after = [ "initrd-nixos-copy-secrets.service" ];
     };
     boot.zfs.requestEncryptionCredentials = cfg.encryptionRoots;
+    # A single-disk pool repairs little beyond metadata copies, but scrubbing
+    # finds damage before a backup send or a restore depends on those blocks.
+    services.zfs.autoScrub = {
+      enable = true;
+      pools = [ cfg.pool ];
+      interval = "monthly";
+    };
     boot.initrd.luks.devices = lib.optionalAttrs (cfg.swapLuksUuid != null) {
       nvme-swap = {
         device = "/dev/disk/by-uuid/${cfg.swapLuksUuid}";
