@@ -213,25 +213,7 @@ available. Existing user Rio configuration is preserved.
 
 ## SolidCraft
 
-`packages/solidcraft-bin.nix` pins the official x86_64 Linux binaries from
-`v0.41.0` with the archive's published SHA256. It installs
-the GUI, CLI, desktop entry, MIME definitions and icons without compiling Rust.
-Both KDE and Niri receive it through the Framework personal package list.
-The executables' RUNPATH provides the Wayland/X11, Vulkan/EGL and D-Bus
-libraries they load at runtime, plus the system graphics drivers from
-`/run/opengl-driver`, without an inherited `LD_LIBRARY_PATH`.
-
-```sh
-nix build .#solidcraft
-nix run .#solidcraft -- ~/code/luckfox-camera-mount/models/case-v2-assembly.sc
-nix run .#solidcraft -- --version
-```
-
-Package install checks verify the version of both executables. v0.41.0 writes
-SolidCraft design format 55 and reads earlier formats. v0.40.0 and v0.40.1
-open format 55 with a warning and may show errors on features added in v0.41.0.
-v0.30.1 and earlier cannot open files saved by v0.41.0.
-Adding or building this package does not activate a new system generation.
+`packages/solidcraft-bin.nix` packages the official Linux release binaries.
 
 ## Rebuild and recovery
 
