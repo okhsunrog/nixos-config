@@ -644,17 +644,17 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1794998224,
-        "narHash": "sha256-NlGzokv874uZNUBlqOMoMAAeKx3dLpOgo14HSPxFFWc=",
+        "lastModified": 1795011909,
+        "narHash": "sha256-IXURgZf+BHZk2RPvBvIUnVW8vMd2wc6QAbauT9MYjl0=",
         "owner": "okhsunrog",
         "repo": "zbm-rs",
-        "rev": "508b173ee347a7a63aa6a067b09f0fd35f63c2c8",
+        "rev": "0799f36940d39f2ec6230d7c04390b9bbf2416db",
         "type": "github"
       },
       "original": {
         "owner": "okhsunrog",
         "repo": "zbm-rs",
-        "rev": "508b173ee347a7a63aa6a067b09f0fd35f63c2c8",
+        "rev": "0799f36940d39f2ec6230d7c04390b9bbf2416db",
         "type": "github"
       }
     },
