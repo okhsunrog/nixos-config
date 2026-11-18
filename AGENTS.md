@@ -31,10 +31,13 @@ Ultra Series 1, installed as a new BE in an existing encrypted ZFS pool.
 The reader is the owner running this laptop. Docs answer: what is this, how do
 I use or update it, and why is something non-obvious set up this way.
 
-- Prefer a short comment next to the setting over a doc paragraph. Use docs only
-  for procedures and for things that span several files.
-- No history: no migration journals, dated validation logs, "tested on" notes,
-  hashes, generation numbers or status snapshots. Commit messages hold history.
+- Explain why something is done a certain way in a short comment next to the
+  code, with a link to the issue, PR or upstream docs where there is one. Write
+  it as a note to yourself: enough to understand the reason and to find the full
+  story, not the full story itself.
+- Use docs only for procedures and for things that span several files.
+- No journals: no migration logs, dated validation results, "tested on" notes,
+  hashes, generation numbers or status snapshots. Commit messages hold those.
 - Do not restate the code: versions, package lists and option values go stale.
 - No defensive disclaimers such as "VM tests do not establish physical
   acceptance" unless a reader would otherwise do something wrong.

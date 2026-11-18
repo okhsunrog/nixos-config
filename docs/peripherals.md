@@ -4,6 +4,9 @@
 POWER-Z KM003C, Ergot, thermal-cat, the Vial keyboard, IQOS ILUMA, usbmon and
 probe-rs) and the printer queues. Reconnect a device to apply changed rules.
 
+External monitor brightness uses DDC/CI through PowerDevil; enable DDC/CI in the
+monitor's menu. `ddcutil detect` lists monitors.
+
 | Queue | Transport | Defaults |
 | --- | --- | --- |
 | `Pantum_BM1800W` | IPP, `Pantum-38362E.local:631/ipp/print` | Default queue, A4, monochrome, one-sided |
