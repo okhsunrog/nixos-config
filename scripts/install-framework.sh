@@ -27,11 +27,29 @@ age_key=${SOPS_AGE_KEY_FILE:-/var/lib/sops-nix/key.txt}
 [[ -s $age_key ]]
 vault=${NIXOS_SECRETS_DIR:-$(dirname -- "$repo")/nixos-secrets}
 [[ -d $vault/.git && -s $vault/framework.enc.json ]]
+# Owner keys come from an installed NixOS root, or from the original Arch
+# provisioning. The PCR key signs the loader's measurement on every rebuild.
+if [[ -d /var/lib/secureboot ]]; then
+    ima=/var/lib/secureboot
+else
+    ima=/var/lib/zbm-secureboot/ima
+fi
+pcr_key=${FRAMEWORK_PCR_KEY:-/var/lib/secureboot/pcr.key}
 for file in /var/lib/sbctl/keys/db/db.key /var/lib/sbctl/keys/db/db.pem \
-            /var/lib/zbm-secureboot/ima/ima.key /var/lib/zbm-secureboot/ima/ima.pem \
+            /var/lib/sbctl/keys/KEK/KEK.key /var/lib/sbctl/keys/KEK/KEK.pem \
+            /var/lib/sbctl/keys/PK/PK.key /var/lib/sbctl/keys/PK/PK.pem /var/lib/sbctl/GUID \
+            "$ima/ima.key" "$ima/ima.pem" "$pcr_key" \
             /etc/systemd/tpm2-pcr-signature.json /etc/systemd/tpm2-pcr-public-key.pem; do
-    [[ -s $file ]]
+    if [[ ! -s $file ]]; then
+        echo "Missing owner key material: $file (set FRAMEWORK_PCR_KEY for another PCR key path)" >&2
+        exit 1
+    fi
 done
+if ! cmp -s <(openssl pkey -in "$pcr_key" -pubout -outform DER) \
+        <(openssl pkey -pubin -in /etc/systemd/tpm2-pcr-public-key.pem -outform DER); then
+    echo "$pcr_key does not match /etc/systemd/tpm2-pcr-public-key.pem" >&2
+    exit 1
+fi
 [[ -d /var/lib/zbm-rs-public/framework-modules ]]
 if zfs list -H "$prefix" >/dev/null 2>&1; then
     echo "Refusing to reuse $prefix. Inspect an interrupted installation manually." >&2
@@ -70,9 +88,14 @@ install -m 0000 "$age_key" "$target/var/lib/sops-nix/key.txt"
 install -m 000 /etc/zfs/zroot.key "$target/etc/zfs/zroot.key"
 install -d -m 0700 "$target/var/lib/secureboot"
 install -m 0600 /var/lib/sbctl/keys/db/db.key "$target/var/lib/secureboot/db.key"
-install -m 0600 /var/lib/zbm-secureboot/ima/ima.key "$target/var/lib/secureboot/ima.key"
+install -m 0600 "$ima/ima.key" "$target/var/lib/secureboot/ima.key"
+install -m 0600 "$pcr_key" "$target/var/lib/secureboot/pcr.key"
 install -m 0644 /var/lib/sbctl/keys/db/db.pem "$target/var/lib/secureboot/db.pem"
-install -m 0644 /var/lib/zbm-secureboot/ima/ima.pem "$target/var/lib/secureboot/ima.pem"
+install -m 0644 "$ima/ima.pem" "$target/var/lib/secureboot/ima.pem"
+install -m 0644 /etc/systemd/tpm2-pcr-public-key.pem "$target/var/lib/secureboot/pcr-public.pem"
+# The enrolled PK/KEK/db hierarchy and owner GUID, for deliberate sbctl use.
+install -d -m 0700 "$target/var/lib/sbctl"
+cp -a /var/lib/sbctl/keys /var/lib/sbctl/GUID "$target/var/lib/sbctl/"
 install -d "$target/etc/systemd" "$target/var/lib/zbm-rs-public"
 install -m 0644 /etc/systemd/tpm2-pcr-signature.json "$target/etc/systemd/tpm2-pcr-signature.json"
 install -m 0644 /etc/systemd/tpm2-pcr-public-key.pem "$target/etc/systemd/tpm2-pcr-public-key.pem"

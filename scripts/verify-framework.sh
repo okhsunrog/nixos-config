@@ -16,7 +16,8 @@ for pair in 'canmount:noauto' 'overlay:off' 'normalization:none' 'utf8only:off';
 done
 encryption_root=$(zfs get -H -o value encryptionroot "$dataset")
 [[ $encryption_root == novafs || $encryption_root == "$dataset" ]]
-zfs load-key -n -L file:///etc/zfs/zroot.key "$encryption_root"
+# The target's own key unlocks the pool at boot and opens the swap.
+zfs load-key -n -L "file://$target/etc/zfs/zroot.key" "$encryption_root"
 [[ $(findmnt -n -o SOURCE --target "$target/home") == novafs/nixos0/data/home ]]
 system=${2:-$(readlink -e "$repo/result-framework")}
 bundle="$target/boot/zbm-rs/nixos/$(basename "$system")"
@@ -38,9 +39,13 @@ while IFS= read -r -d '' payload; do
 done < <(find "$target/boot/zbm-rs/authorizations" -type f -name '*.json' -print0)
 ((found == 1))
 [[ -s $target/etc/zfs/zroot.key && $(stat -c %a "$target/etc/zfs/zroot.key") == 0 ]]
+# The next rebuild signs the loader measurement with this key.
+[[ -s $target/var/lib/secureboot/pcr.key && -s $target/etc/systemd/tpm2-pcr-public-key.pem ]]
+cmp -s <(openssl pkey -in "$target/var/lib/secureboot/pcr.key" -pubout -outform DER) \
+    <(openssl pkey -pubin -in "$target/etc/systemd/tpm2-pcr-public-key.pem" -outform DER)
 [[ -s $target/var/lib/sops-nix/key.txt ]]
 [[ $(stat -c %a "$target/var/lib/sops-nix/key.txt") == 0 ]]
 [[ $(stat -c %u "$target/var/lib/sops-nix/key.txt") == 0 ]]
 awk '$1 == "novafs/nixos0/data/home" && $2 == "/home" && $3 == "zfs" && $4 ~ /(^|,)x-initrd.mount(,|$)/ { found = 1 } END { exit !found }' "$system/etc/fstab"
 [[ $(chroot "$target" "$system/sw/bin/od" -An -tx1 /etc/hostid | tr -d ' \n') == 0cb1ba00 ]]
-echo "Verified $dataset: layout, source-bound prepared generation, kernel signature, CMS and boot hashes. Physical boot/TPM remain to be tested."
+echo "Verified $dataset: layout, keys, source-bound prepared generation, kernel signature, CMS and boot hashes. Physical boot/TPM remain to be tested."
