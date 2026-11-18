@@ -44,11 +44,13 @@ for family in 4 6; do
         [[ "$gateway" == "-" ]] || args+=(via "$gateway" onlink)
         ip -"$family" route replace "${args[@]}" dev "$dev" metric 100 table 51821
         # Read link DNS directly, never the VPN-selected system resolver.
+        # --get-values joins several servers on one line with " | ".
         while IFS= read -r server; do
+            server=${server//[[:space:]]/}
             [[ "$server" =~ ^[0-9a-fA-F:.]+$ ]] || continue
             if [[ "$server" == fe80:* ]]; then server+="%$dev"; fi
             printf 'nameserver %s\n' "$server" >>"$dns"
-        done < <(nmcli --escape no --get-values "IP$family.DNS" device show "$dev" 2>/dev/null || true)
+        done < <({ nmcli --escape no --get-values "IP$family.DNS" device show "$dev" 2>/dev/null || true; } | tr '|' '\n')
     done < <(jq -r '.[] | [.dev, (.gateway // "-")] | @tsv' <<<"$eligible")
 done
 if ! grep -q '^nameserver ' "$dns"; then
