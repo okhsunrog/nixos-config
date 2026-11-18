@@ -130,13 +130,13 @@ def prepare(plan, root=Path("/")):
         if private_public != expected:
             raise ValueError("PCR signing key differs from the OS's public policy key")
         policy = Path(plan["pcrSignatures"])
-        previous = json.loads(policy.read_text()) if policy.exists() else {}
         with tempfile.TemporaryDirectory(prefix="policy-", dir=state) as temporary:
             directory = Path(temporary)
-            policies = [previous, signatures(plan, image, directory)]
-            # Keep the currently installed loader authorized during the transition.
-            # Already prepared snapshot initrds remain immutable and retain
-            # their own policies; merging here only affects new generations.
+            policies = [signatures(plan, image, directory)]
+            # Authorize the new loader and keep the installed one authorized
+            # during the transition. Earlier loaders are dropped: they must not
+            # unseal secrets of new generations. Already prepared generation and
+            # snapshot initrds remain immutable and retain their own policies.
             with installer.mounted(plan["efi"], state) as esp:
                 current = esp / plan["efi"]["path"]
                 if current.exists():
@@ -149,7 +149,7 @@ def prepare(plan, root=Path("/")):
                         if record not in merged.setdefault(bank, []):
                             merged[bank].append(record)
             write_atomic(policy, (json.dumps(merged, indent=2) + "\n").encode())
-        print("Prepared signed main EFI and merged OS PCR policy; ESP files unchanged")
+        print("Prepared signed main EFI and OS PCR policy for it and the installed loader; ESP files unchanged")
 
 
 if __name__ == "__main__":
