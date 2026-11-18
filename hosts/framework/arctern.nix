@@ -6,6 +6,8 @@
   ...
 }:
 {
+  # Home snapshots every 15 minutes, replicated to Mira. Arch's sender is
+  # disabled: never run both against the same receive dataset.
   services.arctern = {
     enable = true;
     configFile = "/etc/arctern/arctern.toml";
