@@ -35,6 +35,12 @@ let
       // Refresh variables for compositor launches without restarting the session.
       include optional=true "/run/user/1000/session-environment/niri.kdl"
 
+      // The transparent ChatGPT voice window exposes its full focus ring.
+      window-rule {
+          match app-id="^chatgpt$" is-floating=true
+          focus-ring { off; }
+      }
+
       // Keep the media viewer above the chat instead of in the scrolling layout.
       window-rule {
           match app-id=r#"^com\.ayugram\.desktop$"# title="^Media viewer$"
