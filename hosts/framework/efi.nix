@@ -40,6 +40,28 @@ let
       firmwarePaths = [ ];
     }
   );
+  loaderConfig = {
+    boot = {
+      mode = "menu";
+    }
+    // lib.optionalAttrs (config.framework.storage.preferredPoolGuid != null) {
+      preferred_pool_guid = config.framework.storage.preferredPoolGuid;
+    };
+    diagnostics = lib.optionalAttrs (!hibernation.enable) {
+      esp_partuuid = esp;
+      continuous = true;
+    };
+    nixos.preferred_specialisation = "niri";
+    resume = hibernation.resumeConfig;
+    ui.title = if hibernation.enable then "zbm-rs" else "zbm-rs diagnostic";
+    ui.show_snapshots = true;
+    zfs.import_policy = "host-id";
+    security = {
+      mode = "enforce";
+      require_firmware_secure_boot = true;
+      tpm.policy = "optional";
+    };
+  };
   image = zbm-rs.lib.mkImage {
     inherit pkgs imaCertificate;
     kernelPackages = config.boot.kernelPackages;
@@ -69,28 +91,7 @@ let
     ];
     forcedModules = [ "insyde_efivarfs" ];
     moduleOptions.insyde_efivarfs = "expose=1";
-    loaderConfig = {
-      boot = {
-        mode = "menu";
-      }
-      // lib.optionalAttrs (config.framework.storage.preferredPoolGuid != null) {
-        preferred_pool_guid = config.framework.storage.preferredPoolGuid;
-      };
-      diagnostics = lib.optionalAttrs (!hibernation.enable) {
-        esp_partuuid = esp;
-        continuous = true;
-      };
-      nixos.preferred_specialisation = "niri";
-      resume = hibernation.resumeConfig;
-      ui.title = if hibernation.enable then "zbm-rs" else "zbm-rs diagnostic";
-      ui.show_snapshots = true;
-      zfs.import_policy = "host-id";
-      security = {
-        mode = "enforce";
-        require_firmware_secure_boot = true;
-        tpm.policy = "optional";
-      };
-    };
+    inherit loaderConfig;
   };
   # A separate immutable source and package set. No follows or moving branch.
   rescue = zbm-rescue.lib.mkImage {
@@ -146,6 +147,14 @@ in
     partuuid = esp;
     label = config.framework.storage.efiLabel;
   };
+  # The loader appends the image's kernel_args to every generation, while
+  # generations are signed and recorded for hibernation with these.
+  assertions = [
+    {
+      assertion = config.boot.loader.zbm-rs.kernelArgs == (loaderConfig.kernel_args or [ ]);
+      message = "Set boot.loader.zbm-rs.kernelArgs and the loader image's kernel_args together.";
+    }
+  ];
   # Retain the exact unsigned image and signing tools with each OS generation.
   system.extraDependencies = [ config.system.build.frameworkEfiPlan ];
   system.build.frameworkEfiPlan = pkgs.writeText "framework-efi-plan.json" (
