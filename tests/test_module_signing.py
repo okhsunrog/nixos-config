@@ -220,7 +220,9 @@ class RebuildStages(unittest.TestCase):
         # The disposable fixture models NixOS even inside the build sandbox.
         (self.root / "NIXOS").touch()
         (self.root / "scripts/rebuild-framework.sh").write_text(
-            runner.read_text().replace("/etc/NIXOS", str(self.root / "NIXOS"))
+            runner.read_text()
+            .replace("/etc/NIXOS", str(self.root / "NIXOS"))
+            .replace("/run/current-system/sw/bin/uv", str(self.root / "bin/uv"))
         )
         self.write(
             "scripts/prefetch-framework-inputs.sh",

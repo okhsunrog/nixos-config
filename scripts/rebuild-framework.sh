@@ -23,6 +23,12 @@ mkdir -p .work
 exec 9>.work/framework-rebuild.lock
 flock -n 9 || { echo 'Another Framework rebuild is already running.' >&2; exit 1; }
 "$repo/scripts/prefetch-framework-inputs.sh"
+# Root runs uv from the root-owned system profile, never from the user's PATH.
+# Building from another OS falls back to the pinned Nixpkgs store path.
+uv=/run/current-system/sw/bin/uv
+if [[ ! -x $uv ]]; then
+    uv=$(nix build --no-link --print-out-paths --inputs-from "$repo" nixpkgs#uv)/bin/uv
+fi
 base="$repo#nixosConfigurations.framework.config"
 nix build "$base.system.build.frameworkEnvironments" --out-link result-environments "$@"
 specialisation=
@@ -36,7 +42,7 @@ if [[ $action == switch ]]; then
             --out-link result-environments "$@"
     fi
 fi
-sudo "$(command -v uv)" run --offline --no-cache --no-project --no-managed-python \
+sudo env PYTHONDONTWRITEBYTECODE=1 "$uv" run --offline --no-cache --no-project --no-managed-python \
     "$repo/modules/framework-environments/home.py" \
     --manifest "$(readlink -e result-environments)" preflight --action "$action"
 nix build "$base.system.build.frameworkModuleSigningPlan" \
@@ -54,7 +60,7 @@ if [[ -n $specialisation ]]; then
     activation=$(readlink -e "$system/specialisation/$specialisation")
 fi
 # Recheck the exact closure and live mount after a potentially long build.
-sudo "$(command -v uv)" run --offline --no-cache --no-project --no-managed-python \
+sudo env PYTHONDONTWRITEBYTECODE=1 "$uv" run --offline --no-cache --no-project --no-managed-python \
     "$repo/modules/framework-environments/home.py" \
     --manifest "$activation/etc/framework-environments.json" preflight --action "$action"
 if [[ $action == build ]]; then
