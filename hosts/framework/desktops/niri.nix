@@ -8,6 +8,9 @@
   ...
 }:
 {
+  # Nixpkgs now ships its own Dux 2.1 modules. Keep the pinned v2.0.0 flake
+  # modules until Dux is deliberately moved to the Nixpkgs packages.
+  disabledModules = [ "programs/dux-files.nix" ];
   imports = [
     (import ../../../packages/dux-greeter-module.nix { inherit dux-greeter; })
     dux-files.nixosModules.default

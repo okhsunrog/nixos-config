@@ -4,7 +4,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # WebKitGTK animation-completion fix, pending nixpkgs PR #578459.
-    nixpkgs-webkit.url = "github:NixOS/nixpkgs/512527cdaf7eab2f9e4c5e6e3935c1648d156621";
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -56,7 +55,7 @@
       url = "github:niri-wm/niri/fcbc971cf49a987b1e8d5ff1d64da6b1f61a1787";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    zbm-rs.url = "github:okhsunrog/zbm-rs/0799f36940d39f2ec6230d7c04390b9bbf2416db";
+    zbm-rs.url = "github:okhsunrog/zbm-rs/4938904e7fbcf37ffd561c7bb0442f9303d27ac3";
     # Independently pinned cancellation-only baseline; ordinary updates to the
     # main loader must not move this input or replace the known-good EFI slot.
     zbm-rescue.url = "github:okhsunrog/zbm-rs/9e51e993c58899a185c3b587ff9ba707604c67e7";
@@ -103,7 +102,6 @@
       dux-calendar,
       dux-files,
       nixpkgs,
-      nixpkgs-webkit,
       nixos-hardware,
       sops-nix,
       host-secrets,
@@ -126,7 +124,6 @@
       nixosConfigurations.framework = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = {
-          inherit nixpkgs-webkit;
           rio = self.packages.${system}.rio;
           niriPatched = self.packages.${system}.niri;
           inherit

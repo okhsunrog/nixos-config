@@ -37,7 +37,7 @@ generation. Plain `nixos-rebuild` skips the signing steps.
 - Nixpkgs and other branch-following inputs: `nix flake update nixpkgs`
   (or `nix flake update` for all of them), then rebuild.
 - Inputs pinned to a commit in `flake.nix` (`niri-upstream`, `zbm-rs`,
-  `zbm-rescue`, `insyde-src`, `nixpkgs-webkit`): change the revision in the URL,
+  `zbm-rescue`, `insyde-src`): change the revision in the URL,
   then `nix flake update NAME`.
 - Packages pinned in `packages/` (SolidCraft, ChatGPT, Yandex, private
   artifacts): change version and hash in the file.
@@ -62,10 +62,6 @@ After updating `niri-upstream`, fix any patch conflicts and run
 [okhsunrog/rio](https://github.com/okhsunrog/rio/tree/nixos-main-with-fixes):
 upstream main plus PRs #1957 and #1964. After updating the branch, run
 `nix flake update rio-src`.
-
-**WebKitGTK** 4.1 comes from `nixpkgs-webkit` (Nixpkgs PR #578459) to fix an
-animation flash in Floppa on Niri (WebKit bug #321993). Remove that input and
-`hosts/framework/webkit.nix` once the main nixpkgs has WebKitGTK 2.54.2 or newer.
 
 ## Signing keys
 
