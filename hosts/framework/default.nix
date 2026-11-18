@@ -92,6 +92,9 @@
     "nix-command"
     "flakes"
   ];
+  # Long local builds (AyuGram, Rust packages) otherwise make the desktop unusable.
+  nix.daemonCPUSchedPolicy = "idle";
+  nix.daemonIOSchedClass = "idle";
   nix.gc = {
     automatic = true;
     dates = "weekly";
