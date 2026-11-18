@@ -10,7 +10,8 @@ Ultra Series 1, installed as a new BE in an existing encrypted ZFS pool.
 - Preserve foreign BEs, pool features, `bootfs`, EFI files and firmware entries.
 - Use tracked sessions for long builds/VMs; never launch an untracked shell job.
 - Never put password hashes or ZFS keys in Git or the Nix store, or print them.
-- Distinguish module/VM tests, actual ZBM firmware boot, and physical hardware checks.
+- When reporting work, distinguish module/VM tests, actual ZBM firmware boot and
+  physical hardware checks. This applies to reports, not to the docs.
 - Use clear commits without generated-by, assistant or session attribution.
 - Never publish review comments or replies; draft them in chat instead.
 - Keep the working repositories in the owner's home, owned by the normal user.
@@ -24,3 +25,19 @@ Ultra Series 1, installed as a new BE in an existing encrypted ZFS pool.
 - KDE and Niri share the primary home and both activate Home Manager. Keep
   ordinary application state shared and writable. Desktop exceptions must be
   explicit and prepared separately; rebuilds must not migrate personal files.
+
+## Documentation
+
+The reader is the owner running this laptop. Docs answer: what is this, how do
+I use or update it, and why is something non-obvious set up this way.
+
+- Prefer a short comment next to the setting over a doc paragraph. Use docs only
+  for procedures and for things that span several files.
+- No history: no migration journals, dated validation logs, "tested on" notes,
+  hashes, generation numbers or status snapshots. Commit messages hold history.
+- Do not restate the code: versions, package lists and option values go stale.
+- No defensive disclaimers such as "VM tests do not establish physical
+  acceptance" unless a reader would otherwise do something wrong.
+- Keep it short: plain sentences, and a command block when there is a procedure.
+- Only document what was asked for or what a change makes necessary. Update or
+  delete docs in the same change that makes them wrong.
