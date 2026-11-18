@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   imports = [
     ./hardware.nix
@@ -96,7 +96,42 @@
   nix.gc = {
     automatic = true;
     dates = "weekly";
-    options = "--delete-older-than 14d";
+    # System generations are pruned by preStart below; this only collects
+    # unreachable store paths afterwards.
+    options = "";
   };
+  # zbm-rs records and resumes hibernation only for a generation that still has
+  # a system profile link, so never delete the booted generation (or the parent
+  # of the booted specialisation) while it is running. `--delete-older-than`
+  # has no exclusions, and Nix requires generation times to stay monotonic, so
+  # delete old generations by number instead.
+  systemd.services.nix-gc.path = [ config.nix.package ];
+  systemd.services.nix-gc.preStart = ''
+    profile=/nix/var/nix/profiles/system
+    cutoff=$(date --date='14 days ago' +%s)
+    current=$(readlink "$profile")
+    booted=$(readlink -f /run/booted-system)
+    old=()
+    for link in "$profile"-*-link; do
+      [ "''${link##*/}" = "$current" ] && continue
+      keep=
+      for toplevel in "$link" "$link"/specialisation/*; do
+        if [ -e "$toplevel" ] && [ "$(readlink -f "$toplevel")" = "$booted" ]; then
+          keep=1
+        fi
+      done
+      if [ -n "$keep" ]; then
+        echo "Keeping booted generation ''${link##*/}"
+        continue
+      fi
+      if [ "$(stat --format=%Y "$link")" -lt "$cutoff" ]; then
+        generation=''${link#"$profile"-}
+        old+=("''${generation%-link}")
+      fi
+    done
+    if [ ''${#old[@]} -gt 0 ]; then
+      nix-env --profile "$profile" --delete-generations "''${old[@]}"
+    fi
+  '';
   system.stateVersion = "26.05";
 }
