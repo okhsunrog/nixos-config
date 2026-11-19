@@ -1,4 +1,5 @@
 {
+  arctern,
   config,
   host-secrets,
   lib,
@@ -10,6 +11,7 @@
   # disabled: never run both against the same receive dataset.
   services.arctern = {
     enable = true;
+    package = arctern.packages.${pkgs.stdenv.hostPlatform.system}.default;
     configFile = "/etc/arctern/arctern.toml";
   };
   environment.etc."arctern/arctern.toml".source = (pkgs.formats.toml { }).generate "arctern.toml" (

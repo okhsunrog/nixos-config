@@ -71,10 +71,8 @@
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    arctern = {
-      url = "github:okhsunrog/arctern";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # Arctern's node_modules hash depends on the Bun version in its lock.
+    arctern.url = "github:okhsunrog/arctern";
     ayugram-plengine = {
       url = "git+https://github.com/okhsunrog/AyuGramDesktop-PLEngine?ref=linux-plengine-7.2&submodules=1";
       inputs.nixpkgs.follows = "nixpkgs";
