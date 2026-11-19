@@ -507,11 +507,11 @@
     "rio-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1792835788,
-        "narHash": "sha256-RAMpLf49accY7Gye6oHruO4QUTH7iu9GWFNxSJuPxnI=",
+        "lastModified": 1795063579,
+        "narHash": "sha256-/WJM1JB/IzrzxWmXDqklsIYcdY215mHqEQ0GcbUQF7k=",
         "owner": "okhsunrog",
         "repo": "rio",
-        "rev": "3da398ecf755d06369940be0bac88597c4db5be1",
+        "rev": "11711ecb585c0593b1aa21606d8324b1462be542",
         "type": "github"
       },
       "original": {
