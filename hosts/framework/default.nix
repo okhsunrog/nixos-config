@@ -92,9 +92,15 @@
     "nix-command"
     "flakes"
   ];
-  # Long local builds (AyuGram, Rust packages) otherwise make the desktop unusable.
+  # Long local builds (AyuGram, Rust packages) otherwise make the desktop unusable:
+  # idle priority yields the CPU and disk, and fewer parallel compilers leave
+  # memory for the session (all 18 threads of a C++ build exhaust 30 GB).
   nix.daemonCPUSchedPolicy = "idle";
   nix.daemonIOSchedClass = "idle";
+  nix.settings = {
+    cores = 8;
+    max-jobs = 2;
+  };
   nix.gc = {
     automatic = true;
     dates = "weekly";
