@@ -1,3 +1,26 @@
+--- a/Common/Theme.qml
++++ b/Common/Theme.qml
+@@ -2151,15 +2151,17 @@
+     // A user who picked another gtk-theme keeps it; only the explicit apply claims it.
+     function refreshGtkTheme(colorsChanged, claimTheme) {
+         const isLight = (typeof SessionData !== "undefined" && SessionData.isLightMode);
+-        const theme = isLight ? "adw-gtk3" : "adw-gtk3-dark";
++        // DMS_GTK_THEME_PREFIX selects private copies such as Dux-adw-gtk3.
++        const prefix = Quickshell.env("DMS_GTK_THEME_PREFIX") || "";
++        const theme = prefix + (isLight ? "adw-gtk3" : "adw-gtk3-dark");
+         const schema = "org.gnome.desktop.interface";
+         const key = "gtk-theme";
+         // A light or empty intermediate latches portal-less Chromium to light;
+         // HighContrast* latches GTK4 to prefers-contrast until restart.
+-        const reset = GSettings.setCmd(schema, key, isLight ? "Adwaita" : "adw-gtk3");
++        const reset = GSettings.setCmd(schema, key, isLight ? "Adwaita" : prefix + "adw-gtk3");
+         const apply = GSettings.setCmd(schema, key, theme);
+         const backup = `${configDir}/gtk-3.0/gtk-theme.dms-backup`;
+-        const guard = claimTheme ? `case "$cur" in adw-gtk3|adw-gtk3-dark|'') ;; *) [ -e '${backup}' ] || printf '%s\\n' "$cur" > '${backup}' ;; esac; ` : `case "$cur" in adw-gtk3|adw-gtk3-dark) ;; *) exit 0 ;; esac; `;
++        const guard = claimTheme ? `case "$cur" in ${prefix}adw-gtk3|${prefix}adw-gtk3-dark|'') ;; *) [ -e '${backup}' ] || printf '%s\\n' "$cur" > '${backup}' ;; esac; ` : `case "$cur" in ${prefix}adw-gtk3|${prefix}adw-gtk3-dark) ;; *) exit 0 ;; esac; `;
+         const reload = colorsChanged ? `${reset}; ${apply}` : ":";
+         const script = `cur=$(${GSettings.getCmd(schema, key)}); ${guard}if [ "$cur" != "${theme}" ]; then ${apply}; else ${reload}; fi`;
+ 
 --- a/scripts/gtk.sh
 +++ b/scripts/gtk.sh
 @@ -12,7 +12,8 @@
@@ -20,7 +43,7 @@
  	done
  }
  
-@@ -42,7 +44,7 @@
+@@ -50,7 +52,7 @@
  	[ "$variant" == "dark" ] && name="-$variant"
  
  	local candidates=(
@@ -29,7 +52,7 @@
  		"$HOME/.themes/adw-gtk3${name}/gtk-3.0"
  	)
  	local root
-@@ -86,7 +88,7 @@
+@@ -94,7 +96,7 @@
  	for variant in light dark; do
  		name=""
  		[ "$variant" == "dark" ] && name="-$variant"
@@ -38,7 +61,7 @@
  		marker="$dest/.dms-copy"
  
  		if [ -d "$dest/gtk-3.0" ]; then
-@@ -347,6 +349,13 @@
+@@ -375,6 +377,13 @@
  
  case "$MODE" in
  	patch)
@@ -49,17 +72,6 @@
 +			apply_gtk3_colors "$CONFIG_DIR"
 +			apply_gtk4_colors "$CONFIG_DIR"
 +		fi
- 		# Only refresh themes the user opted into via 'apply'
- 		if ! dms_managed_css "$CONFIG_DIR/gtk-4.0/gtk.css"; then
+ 		if ! dank_colors_active "$CONFIG_DIR"; then
  			echo "DMS GTK theming is not applied, skipping patch"
---- a/Common/Theme.qml
-+++ b/Common/Theme.qml
-@@ -2111,7 +2111,7 @@
- 
-     function refreshGtkTheme() {
-         const isLight = (typeof SessionData !== "undefined" && SessionData.isLightMode);
--        const theme = isLight ? "adw-gtk3" : "adw-gtk3-dark";
-+        const theme = (Quickshell.env("DMS_GTK_THEME_PREFIX") || "") + (isLight ? "adw-gtk3" : "adw-gtk3-dark");
-         const schema = "org.gnome.desktop.interface";
-         const key = "gtk-theme";
-         // Same-polarity built-in intermediate: "" resolves to light Adwaita and
+ 			exit 2

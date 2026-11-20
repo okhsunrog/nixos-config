@@ -21,29 +21,29 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dux-shell = {
-      url = "github:duxlabs-dev/dux-shell/v2.0.0";
+      url = "github:duxlabs-dev/dux-shell/v2.1.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dux-greeter = {
-      url = "github:duxlabs-dev/dux-greeter/v2.0.0";
+      url = "github:duxlabs-dev/dux-greeter/v2.1.2";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.dank-qml-common.follows = "dux-shell/dank-qml-common";
     };
     dux-search = {
-      url = "github:duxlabs-dev/dux-search/v2.0.0";
+      url = "github:duxlabs-dev/dux-search/v2.1.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dux-gop = {
-      url = "github:duxlabs-dev/dux-gop/v2.0.0";
+      url = "github:duxlabs-dev/dux-gop/v2.1.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dux-calendar = {
-      url = "github:duxlabs-dev/dux-calendar/v2.0.0";
+      url = "github:duxlabs-dev/dux-calendar/v2.1.2";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.dank-qml-common.follows = "dux-shell/dank-qml-common";
     };
     dux-files = {
-      url = "github:duxlabs-dev/dux-files/v2.0.0";
+      url = "github:duxlabs-dev/dux-files/v2.1.2";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.dank-qml-common.follows = "dux-shell/dank-qml-common";
     };
@@ -160,7 +160,7 @@
       packages.${system} = (import ./packages/corporate.nix { inherit pkgs; }) // {
         niri = import ./packages/niri.nix { inherit niri-upstream system; };
         dux-suite = pkgs.symlinkJoin {
-          name = "dux-suite-2.0.0";
+          name = "dux-suite-2.1";
           paths = [
             dux-shell.packages.${system}.default
             dux-greeter.packages.${system}.default
