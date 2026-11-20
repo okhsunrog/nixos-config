@@ -22,7 +22,6 @@ cd "$repo"
 mkdir -p .work
 exec 9>.work/framework-rebuild.lock
 flock -n 9 || { echo 'Another Framework rebuild is already running.' >&2; exit 1; }
-"$repo/scripts/prefetch-framework-inputs.sh"
 # Root runs uv from the root-owned system profile, never from the user's PATH.
 # Building from another OS falls back to the pinned Nixpkgs store path.
 uv=/run/current-system/sw/bin/uv

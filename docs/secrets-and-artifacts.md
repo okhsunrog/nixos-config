@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | [nixos-config](https://fgj.okhsunrog.dev/okhsunrog/nixos-config) | Nix modules, package recipes, version/hash pins, public trust certificates | Public |
 | [nixos-secrets](https://fgj.okhsunrog.dev/okhsunrog/nixos-secrets) | SOPS ciphertext (`framework.enc.json`) | Private Git, the pinned `host-secrets` input |
-| [private-artifacts](https://fgj.okhsunrog.dev/private-artifacts/-/packages) | NAC, Fleet/Orbit and VKey archives, the Pantum filter, Floppa's deployment file | Private Forgejo Packages |
+| [private-artifacts](https://fgj.okhsunrog.dev/private-artifacts/-/packages) | NAC, Fleet/Orbit and VKey archives, the Pantum filter | Private Forgejo Packages |
 | `/var/lib/sops-nix/key.txt` | The age key that decrypts the SOPS data | Laptop only, root, mode `000` |
 
 `framework.enc.json` holds the password hashes, a read-only Forgejo token, the
@@ -30,17 +30,6 @@ Update a secret: edit and push `nixos-secrets`, then run
 
 Update a private binary: publish a new package version in the registry, then
 update `packages/artifacts.json`. Never replace an already pinned version.
-
-Change Floppa's deployment file input: Nix fetches it with the evaluating
-user's credentials, so lock it as root and copy the lock file back:
-
-```sh
-sudo nix flake update floppa-deployment --output-lock-file /var/lib/zbm-rs-public/framework-inputs.lock
-cp /var/lib/zbm-rs-public/framework-inputs.lock flake.lock
-```
-
-`framework-rebuild` fetches a missing deployment file with root's netrc before
-evaluating (`scripts/prefetch-framework-inputs.sh`).
 
 ## Recovery
 
