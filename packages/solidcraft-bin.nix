@@ -17,11 +17,11 @@ let
 in
 pkgs.stdenvNoCC.mkDerivation rec {
   pname = "solidcraft-bin";
-  version = "0.44.1";
+  version = "0.47.0";
 
   src = pkgs.fetchurl {
     url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-FkCXdD9v8Rwe65CkMTlkcolV4pdokFIFPk5djSCmQik=";
+    hash = "sha256-QGadyy9k6jdxYbeRg/IneTl/VQiP5Sl1ChyFAcxVuXI=";
   };
 
   nativeBuildInputs = with pkgs; [
