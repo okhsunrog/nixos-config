@@ -1,8 +1,8 @@
 # Framework NixOS
 
 NixOS unstable with KDE Plasma and Niri on the Framework Laptop 13 (Intel Core
-Ultra Series 1). It lives in `novafs/nixos0/root` next to Arch and boots through
-zbm-rs with owner-signed kernels, initrds and modules.
+Ultra Series 1). It lives in `novafs/nixos0/root` and boots through zbm-rs with
+owner-signed kernels, initrds and modules.
 
 ## Layout
 
@@ -10,7 +10,7 @@ zbm-rs with owner-signed kernels, initrds and modules.
 | --- | --- |
 | `novafs/nixos0/root` | `/`, including `/boot` and `/nix` |
 | `novafs/nixos0/data/home` | `/home` |
-| `novafs/nextcloud`, `novafs/tmp_zfs_home` | `~/Nextcloud`, `~/tmp_zfs` (shared with Arch) |
+| `novafs/nextcloud`, `novafs/tmp_zfs_home` | `~/Nextcloud`, `~/tmp_zfs` (outside `nixos0`) |
 
 `/nix` stays in the root dataset so a root snapshot contains a complete,
 bootable system. Restoring root does not restore `/home`. Datasets are mounted
@@ -36,9 +36,9 @@ generation. Plain `nixos-rebuild` skips the signing steps.
 
 - Nixpkgs and other branch-following inputs: `nix flake update nixpkgs`
   (or `nix flake update` for all of them), then rebuild.
-- Inputs pinned to a commit in `flake.nix` (`niri-upstream`, `zbm-rs`,
-  `zbm-rescue`, `insyde-src`): change the revision in the URL,
-  then `nix flake update NAME`.
+- Inputs pinned to a commit or tag in `flake.nix` (`niri-upstream`, `zbm-rs`,
+  `zbm-rescue`, `insyde-src`, the `dux-*` suite): change the revision or tag in
+  the URL, then `nix flake update NAME`.
 - Packages pinned in `packages/` (SolidCraft, ChatGPT, Yandex, private
   artifacts): change version and hash in the file.
 
@@ -76,7 +76,8 @@ public certificates are in `hosts/framework/public`. The `signed-modules` input
 - Boot problems and rescue: [boot and recovery](docs/boot-recovery.md).
 - Lost keys or a rebuild from another system:
   [secrets and private artifacts](docs/secrets-and-artifacts.md).
-- From Arch, mount NixOS without exporting the running pool:
+- From another system that has `novafs` imported and its keys loaded, mount
+  NixOS:
 
   ```sh
   sudo mount -i -t zfs -o zfsutil novafs/nixos0/root /mnt/nixos

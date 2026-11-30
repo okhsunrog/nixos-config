@@ -8,8 +8,7 @@
 | `zbm-rs (rescue)` | `EFI/zbm-rs/rescue.EFI` | Known-good unsigned rescue |
 | `zbm-rs (rescue candidate)` | `EFI/zbm-rs/rescue-candidate.EFI` | A new rescue under test |
 
-`framework-rebuild` updates only the main loader. The ZFSBootMenu entry for
-Arch stays as it was.
+`framework-rebuild` updates only the main loader.
 
 ## Using rescue
 
