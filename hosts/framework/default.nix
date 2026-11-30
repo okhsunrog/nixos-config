@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   imports = [
     ./hardware.nix
@@ -19,6 +19,7 @@
     ./corporate.nix
     ./floppa.nix
     ../../modules/novpn
+    ../../modules/agent-root
   ];
 
   services.novpn = {
@@ -46,17 +47,13 @@
     "en_GB.UTF-8/UTF-8"
     "ru_RU.UTF-8/UTF-8"
   ];
-  security.sudo.extraRules = [
-    {
-      users = [ "okhsunrog" ];
-      commands = [
-        {
-          command = "ALL";
-          options = [ "NOPASSWD" ];
-        }
-      ];
-    }
-  ];
+  # sudo needs a fingerprint or the password, except inside a window opened
+  # with `sudo agent-root on` before handing maintenance to an agent.
+  security.agentRoot = {
+    enable = true;
+    user = "okhsunrog";
+    snapshotDataset = config.framework.storage.rootDataset;
+  };
   console.keyMap = "ru";
 
   programs.bash.interactiveShellInit = ''

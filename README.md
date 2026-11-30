@@ -93,7 +93,7 @@ public certificates are in `hosts/framework/public`. The `signed-modules` input
 - [User environment and API keys](docs/environment.md)
 - [Browsers outside the VPNs](docs/novpn.md)
 - [Corporate workstation](docs/corporate-workstation.md)
-- [Login, unlock and default boot](docs/session-and-boot.md)
+- [Login, unlock, root access and default boot](docs/session-and-boot.md)
 - [Power management](docs/power-management.md)
 - [Peripherals and printers](docs/peripherals.md)
 - [ChatGPT](docs/chatgpt.md), [AyuGram with PLEngine](docs/ayugram-plengine.md)
