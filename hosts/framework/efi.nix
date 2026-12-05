@@ -65,6 +65,7 @@ let
   image = zbm-rs.lib.mkImage {
     inherit pkgs imaCertificate;
     kernelPackages = config.boot.kernelPackages;
+    zfsUserspace = (import "${zbm-rs}/nix/lean-userspace.nix" { inherit pkgs; }).mkZfs config.boot.zfs.package;
     kernelPolicy = "validate";
     profile = "host-only";
     hardwareManifest = hardware;

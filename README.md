@@ -41,6 +41,10 @@ generation. Plain `nixos-rebuild` skips the signing steps.
   the URL, then `nix flake update NAME`.
 - Packages pinned in `packages/` (SolidCraft, ChatGPT, Yandex, private
   artifacts): change version and hash in the file.
+- AyuGram and Floppa are built with their own Nixpkgs, `nixpkgs-apps`, so a
+  system update does not recompile them. Changing its revision in `flake.nix`
+  recompiles both; `nix flake update` also recompiles Floppa when its
+  repository has new commits.
 
 Commit, then rebuild.
 

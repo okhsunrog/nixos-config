@@ -54,7 +54,7 @@
       url = "github:niri-wm/niri/fcbc971cf49a987b1e8d5ff1d64da6b1f61a1787";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    zbm-rs.url = "github:okhsunrog/zbm-rs/4938904e7fbcf37ffd561c7bb0442f9303d27ac3";
+    zbm-rs.url = "github:okhsunrog/zbm-rs/a9a14d7e8a0bbffe5d46c0b707aac2cd41556422";
     # Independently pinned cancellation-only baseline; ordinary updates to the
     # main loader must not move this input or replace the known-good EFI slot.
     zbm-rescue.url = "github:okhsunrog/zbm-rs/9e51e993c58899a185c3b587ff9ba707604c67e7";
@@ -63,7 +63,7 @@
       flake = false;
     };
     insyde-src = {
-      url = "github:okhsunrog/linux-okhsunrog/9b8a40b1d56df13a463892a580465ca943bdb9ad";
+      url = "github:okhsunrog/linux-okhsunrog/fb9ff63b4928426ee98f849ccbf0ded133b3bcd0";
       flake = false;
     };
     zen-browser = {
@@ -72,13 +72,17 @@
     };
     # Arctern's node_modules hash depends on the Bun version in its lock.
     arctern.url = "github:okhsunrog/arctern";
+    # AyuGram and Floppa compile for a long time and are not in any binary
+    # cache. Keep them on this revision so that updating the system Nixpkgs
+    # does not rebuild them; advance it deliberately.
+    nixpkgs-apps.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
     ayugram-plengine = {
       url = "git+https://github.com/okhsunrog/AyuGramDesktop-PLEngine?ref=linux-plengine-7.2&submodules=1";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-apps";
     };
     floppa-vpn = {
       url = "github:okhsunrog/floppa-vpn";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-apps";
     };
   };
 
@@ -106,6 +110,7 @@
       floppa-vpn,
       arctern,
       ayugram-plengine,
+      nixpkgs-apps,
     }:
     let
       system = "x86_64-linux";

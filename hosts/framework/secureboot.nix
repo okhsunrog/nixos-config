@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   zbm-rs,
   signed-modules,
   insyde-src,
@@ -11,12 +12,9 @@ let
     system = "x86_64-linux";
     config.allowUnfree = true;
   };
-  # Match Arch's signed-policy NvPCR API without updating the kernel or
-  # unrelated packages from the pinned boot package set.
-  systemd262 = import ../../packages/systemd-262.nix {
-    pkgs = bootPkgs;
-    inherit lib;
-  };
+  # Systemd with the local suspend-then-hibernate timer fix. It comes from the
+  # same Nixpkgs as the systemd module, which adds its own patches to it.
+  patchedSystemd = import ../../packages/systemd.nix { inherit pkgs; };
   kernelPackages = import "${zbm-rs}/nix/security-kernel.nix" {
     pkgs = bootPkgs;
     kernelPackages = bootPkgs.linuxPackages_latest;
@@ -144,9 +142,11 @@ in
     authorityKey = "${state}/db.key";
     authorityCertificate = "${state}/db.pem";
   };
-  # Use the same signed-policy NvPCR API as the existing Arch installation.
-  systemd.package = systemd262;
-  boot.initrd.systemd.package = systemd262;
+  # Kernel module and tools from the same package set: zbm-rs requires their
+  # versions to match, and the main Nixpkgs may lag the boot set.
+  boot.zfs.package = bootPkgs.zfs_2_4;
+  systemd.package = patchedSystemd;
+  boot.initrd.systemd.package = patchedSystemd;
   systemd.tpm2.enable = true;
   boot.initrd.systemd.tpm2 = {
     enable = true;
