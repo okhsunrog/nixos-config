@@ -2,10 +2,10 @@
 let
   # Reuse Chromium's library set from our pinned Nixpkgs, including dlopen deps.
   chrome = pkgs.google-chrome;
-  # Match Chromium 152 in this Yandex release using Yandex's codecs_snap.json.
+  # Match Chromium 154 in this Yandex release using Yandex's codecs_snap.json.
   codecs = pkgs.fetchurl {
-    url = "https://api.snapcraft.io/api/v1/snaps/download/XKEcBqPM06H1Z7zGOdG5fbICuf8NWK5R_3525.snap";
-    hash = "sha256-WlicBHfoxsU1vpmvuhx6MYfdJinpnlFHwaudDfgz3qE=";
+    url = "https://api.snapcraft.io/api/v1/snaps/download/XXzVIXswXKHqlUATPqGCj2w2l7BxosS8_123.snap";
+    hash = "sha256-53lnmfTmyZiCpUUkiCkRhtSal00ZfBeRqqFx82roQHU=";
   };
   gst = pkgs.gst_all_1;
   gstPlugins = with gst; [
@@ -19,10 +19,10 @@ let
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "yandex-browser";
-  version = "26.10.0.1860";
+  version = "26.11.1.1112";
   src = pkgs.fetchurl {
-    url = "https://repo.yandex.ru/yandex-browser/deb/pool/main/y/yandex-browser-stable/yandex-browser-stable_26.10.0.1860-1_amd64.deb";
-    hash = "sha256-hHm5ohlUoSPlwtmw9KiM1dp/0+OZ/ebr7T5iiI1oeMI=";
+    url = "https://repo.yandex.ru/yandex-browser/deb/pool/main/y/yandex-browser-stable/yandex-browser-stable_26.11.1.1112-1_amd64.deb";
+    hash = "sha256-7lbuNDxJqzNxl94jQ/99YBIZ15u96TDPjbXYkHEE7GI=";
   };
   nativeBuildInputs = [
     pkgs.makeWrapper
@@ -40,7 +40,7 @@ pkgs.stdenvNoCC.mkDerivation {
     mkdir -p "$out/lib" "$out/bin" "$out/share"
     cp -a opt/yandex/browser "$out/lib/yandex-browser"
     cp -a usr/share/icons "$out/share/"
-    unsquashfs -cat ${codecs} usr/lib/chromium-browser/libffmpeg.so \
+    unsquashfs -cat ${codecs} chromium-ffmpeg-git-2026-08-25/chromium-ffmpeg/libffmpeg.so \
       > "$out/lib/yandex-browser/libffmpeg.so"
     chmod u+w "$out/lib/yandex-browser/libffmpeg.so"
     patchelf --set-rpath '${rpath}:$ORIGIN' "$out/lib/yandex-browser/libffmpeg.so"

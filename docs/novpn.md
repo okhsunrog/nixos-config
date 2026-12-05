@@ -22,9 +22,12 @@ instead of the VPN's.
 ## Updating Yandex
 
 Change the version and hash in `packages/yandex-browser.nix`. Its `libffmpeg.so`
-must match the Chromium core: check the core version in Yandex's `update-ffmpeg`
-script and update the codec archive and its hash from
+must match the Chromium core. The core's major version is in the `Chrome/NNN`
+string inside `opt/yandex/browser/yandex_browser`; take that entry's archive and
+library path from
 [`codecs_snap.json`](https://browser-resources.s3.yandex.net/linux/codecs_snap.json)
-together. Restart the browser fully after updating.
+and update them together with the hash. Yandex removes old `.deb` versions from
+its repository, so a rebuild after the store copy is collected needs this update.
+Restart the browser fully after updating.
 
 `nix build .#checks.x86_64-linux.novpn` tests routing and DNS in VMs.
