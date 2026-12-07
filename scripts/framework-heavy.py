@@ -22,6 +22,7 @@ STORE = f"ssh-ng://{HOST}"
 UNIT = "framework-heavy"
 ROOTS = "/var/lib/framework-heavy/roots"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", HOST]
+LIMITS = "-p Nice=10 -p CPUWeight=20 -p IOWeight=20 -p MemoryHigh=16G -p MemoryMax=22G"
 
 # Derivation names that compile for a long time and are in no public cache.
 # Everything else that is missing is built here, as before.
@@ -181,12 +182,14 @@ def build(options):
     run(["nix", "copy", "--derivation", "--to", STORE, *pending])
     roots = f"{ROOTS}/{time.strftime('%Y%m%d-%H%M%S')}"
     installables = " ".join(shlex.quote(f"{derivation}^*") for derivation in pending)
-    # The out-links keep the three newest result sets alive on the server.
+    # The out-links keep the three newest result sets alive on the server. Root
+    # builds in its own process, not in nix-daemon, so the unit carries the
+    # limits that let the server's other services keep working.
     script = f"""set -eu
 mkdir -p {roots}
 ls -1d {ROOTS}/*/ | sort | head -n -3 | xargs -r rm -rf --
 systemd-run --quiet --collect --unit={UNIT} --description='Heavy builds for the Framework laptop' \\
-    --setenv=HOME=/root \\
+    --setenv=HOME=/root {LIMITS} \\
     nix build --keep-going --print-build-logs --out-link {roots}/result {installables}
 """
     run([*SSH, "sh", "-s"], input=script)

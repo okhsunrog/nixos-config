@@ -36,8 +36,8 @@ route.
 
 Nix runs in daemon mode with `/nix` on its own dataset, `okdata/nix`.
 `/etc/nix/nix.conf` limits builds to six threads and one job and names the
-signing key. A drop-in for `nix-daemon.service` lowers the CPU and I/O priority
-and caps the memory, so the other services keep working during a build.
+signing key. Each build runs as the `framework-heavy` unit with a low CPU and
+I/O priority and a memory cap, so the other services keep working.
 
 Links in `/var/lib/framework-heavy/roots` keep the three newest result sets.
 Run `nix-collect-garbage` on Mira to free the rest.
