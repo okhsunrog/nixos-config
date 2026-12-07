@@ -236,6 +236,7 @@
         module-signing = import ./tests/module-signing.nix { inherit pkgs zbm-rs; };
         module-signing-vm = import ./tests/module-signing-vm.nix { inherit pkgs zbm-rs; };
         novpn = import ./tests/novpn.nix { inherit pkgs; };
+        framework-heavy = import ./tests/framework-heavy.nix { inherit pkgs; };
         agent-root = import ./tests/agent-root.nix { inherit pkgs; };
         secrets = import ./tests/secrets.nix { inherit pkgs sops-nix; };
         corporate = import ./tests/corporate.nix { inherit pkgs; };

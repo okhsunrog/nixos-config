@@ -32,6 +32,10 @@ framework-rebuild build    # build only
 kernel modules, prepares and signs the zbm-rs EFI image and publishes the new
 generation. Plain `nixos-rebuild` skips the signing steps.
 
+Long compilations (the kernel, AyuGram, Floppa and others) run on Mira:
+`framework-rebuild` stops when one is missing and `framework-heavy build`
+starts it there. See [heavy builds](docs/heavy-builds.md).
+
 ## Updating
 
 - Nixpkgs and other branch-following inputs: `nix flake update nixpkgs`
@@ -42,9 +46,9 @@ generation. Plain `nixos-rebuild` skips the signing steps.
 - Packages pinned in `packages/` (SolidCraft, ChatGPT, Yandex, private
   artifacts): change version and hash in the file.
 - AyuGram and Floppa are built with their own Nixpkgs, `nixpkgs-apps`, so a
-  system update does not recompile them. Changing its revision in `flake.nix`
-  recompiles both; `nix flake update` also recompiles Floppa when its
-  repository has new commits.
+  system update does not rebuild them. Changing its revision in `flake.nix`
+  rebuilds both; `nix flake update` also rebuilds Floppa when its repository
+  has new commits.
 
 Commit, then rebuild.
 
@@ -100,4 +104,5 @@ public certificates are in `hosts/framework/public`. The `signed-modules` input
 - [Login, unlock, root access and default boot](docs/session-and-boot.md)
 - [Power management](docs/power-management.md)
 - [Peripherals and printers](docs/peripherals.md)
+- [Heavy builds on Mira](docs/heavy-builds.md)
 - [ChatGPT](docs/chatgpt.md), [AyuGram with PLEngine](docs/ayugram-plengine.md)

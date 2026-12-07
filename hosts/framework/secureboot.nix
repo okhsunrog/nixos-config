@@ -126,6 +126,10 @@ in
     (bootPkgs.writeShellScriptBin "framework-rebuild" ''
       exec /etc/nixos/scripts/rebuild-framework.sh "$@"
     '')
+    (bootPkgs.writeShellScriptBin "framework-heavy" ''
+      exec ${bootPkgs.uv}/bin/uv run --offline --no-cache --no-project --no-managed-python \
+        --python ${bootPkgs.python3}/bin/python3 /etc/nixos/scripts/framework-heavy.py "$@"
+    '')
     bootPkgs.uv
     bootPkgs.python3
     bootPkgs.openssl

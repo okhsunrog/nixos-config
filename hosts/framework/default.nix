@@ -98,6 +98,8 @@
     cores = 8;
     max-jobs = 2;
   };
+  # Mira builds the long compilations and signs them; see docs/heavy-builds.md.
+  nix.settings.trusted-public-keys = [ "mira-heavy-1:8vWt7Dye2c6oI2KSR85T9SmdtNHj+c7IeOgfKysQRZY=" ];
   nix.gc = {
     automatic = true;
     dates = "weekly";

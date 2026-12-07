@@ -9,13 +9,15 @@ fi
 action=${1:-boot}
 case "$action" in
     boot|switch|build) ;;
-    *) echo "Usage: $0 [boot|switch|build] [-- NIX_BUILD_OPTIONS...]" >&2; exit 1 ;;
+    *) echo "Usage: $0 [boot|switch|build] [--heavy-local] [-- NIX_BUILD_OPTIONS...]" >&2; exit 1 ;;
 esac
 if [[ $action != build && ! -e /etc/NIXOS ]]; then
     echo 'Install boot/switch configurations from NixOS. Use build when preparing from another OS.' >&2
     exit 1
 fi
 if (( $# )); then shift; fi
+heavy=server
+if [[ ${1:-} == --heavy-local ]]; then heavy=local; shift; fi
 if [[ ${1:-} == -- ]]; then shift; fi
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo"
@@ -29,7 +31,18 @@ if [[ ! -x $uv ]]; then
     uv=$(nix build --no-link --print-out-paths --inputs-from "$repo" nixpkgs#uv)/bin/uv
 fi
 base="$repo#nixosConfigurations.framework.config"
-nix build "$base.system.build.frameworkEnvironments" --out-link result-environments "$@"
+# Evaluate each step once. Long compilations run on the build server: fetch
+# what it has built and never start one here unasked (docs/heavy-builds.md).
+build() {
+    local derivation
+    derivation=$(nix eval --raw "$base.$1.drvPath" "${@:3}")
+    if [[ $heavy == server ]]; then
+        "$uv" run --offline --no-cache --no-project --no-managed-python \
+            "$repo/scripts/framework-heavy.py" check "$derivation"
+    fi
+    nix build "$derivation^out" --out-link "$2" "${@:3}"
+}
+build system.build.frameworkEnvironments result-environments "$@"
 specialisation=
 if [[ $action == switch ]]; then
     desktop=$(jq -er '.current | select(type == "string") | select(test("^[a-z][a-z0-9_-]*$"))' \
@@ -37,22 +50,21 @@ if [[ $action == switch ]]; then
     primary=$(jq -er '.current' result-environments)
     if [[ $desktop != "$primary" ]]; then
         specialisation=$desktop
-        nix build "$base.specialisation.\"$specialisation\".configuration.system.build.frameworkEnvironments" \
-            --out-link result-environments "$@"
+        build "specialisation.\"$specialisation\".configuration.system.build.frameworkEnvironments" \
+            result-environments "$@"
     fi
 fi
 sudo env PYTHONDONTWRITEBYTECODE=1 "$uv" run --offline --no-cache --no-project --no-managed-python \
     "$repo/modules/framework-environments/home.py" \
     --manifest "$(readlink -e result-environments)" preflight --action "$action"
-nix build "$base.system.build.frameworkModuleSigningPlan" \
-    --out-link result-module-signing "$@"
+build system.build.frameworkModuleSigningPlan result-module-signing "$@"
 sudo "$repo/scripts/sign-framework-modules.sh" "$(readlink -e result-module-signing)"
 # Update only the public input, with the normal user's ownership/credentials.
 nix flake update signed-modules
 # Build with the owner's cache/credentials, then sign outside derivations.
-nix build "$base.system.build.frameworkEfiPlan" --out-link result-efi-plan "$@"
+build system.build.frameworkEfiPlan result-efi-plan "$@"
 sudo "$repo/scripts/prepare-framework-loader.sh" "$(readlink -e result-efi-plan)"
-nix build "$base.system.build.toplevel" --out-link result-framework "$@"
+build system.build.toplevel result-framework "$@"
 system=$(readlink -e result-framework)
 activation=$system
 if [[ -n $specialisation ]]; then
