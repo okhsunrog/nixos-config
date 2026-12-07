@@ -9,6 +9,9 @@ Ultra Series 1, installed as a new BE in an existing encrypted ZFS pool.
 - Keep `/nix` within root so ZBM snapshots include their complete system closure.
 - Preserve foreign BEs, pool features, `bootfs`, EFI files and firmware entries.
 - Use tracked sessions for long builds/VMs; never launch an untracked shell job.
+- Long compilations run on Mira (`docs/heavy-builds.md`). When `framework-rebuild`
+  stops on a missing heavy package, start `framework-heavy build`; pass
+  `--heavy-local` only when the owner asks for it.
 - Never put password hashes or ZFS keys in Git or the Nix store, or print them.
 - When reporting work, distinguish module/VM tests, actual ZBM firmware boot and
   physical hardware checks. This applies to reports, not to the docs.

@@ -27,6 +27,10 @@ The build keeps running while the laptop sleeps. `status`, `build` and `fetch`
 evaluate the whole system, which takes a couple of minutes; flake options go
 after `--`, as with `framework-rebuild`.
 
+A failed package does not stop the others; `framework-heavy log` shows the
+error, and `framework-heavy build` retries what is still missing. To cancel a
+build: `ssh root@10.77.77.100 systemctl stop framework-heavy`.
+
 To compile on the laptop anyway: `framework-rebuild boot --heavy-local`.
 
 Mira is reached at its LAN address. Set `FRAMEWORK_HEAVY_HOST` to use another
@@ -44,4 +48,6 @@ Run `nix-collect-garbage` on Mira to free the rest.
 
 To move this to another machine: install Nix in daemon mode, create a key with
 `nix-store --generate-binary-cache-key`, set `secret-key-files` to it, and put
-its public key into `hosts/framework/default.nix`.
+its public key into `hosts/framework/default.nix`. Link `nix`, `nix-store` and
+`nix-daemon` into `/usr/local/bin`: commands sent over SSH do not read the
+shell profile that adds Nix to `PATH`.
