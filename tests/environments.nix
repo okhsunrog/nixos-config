@@ -96,7 +96,8 @@ assert niri.home-manager.users.okhsunrog.home.homeDirectory == "/home/okhsunrog"
 assert niri.home-manager.users.okhsunrog.programs.dank-material-shell.enable;
 assert niri.home-manager.users.okhsunrog.programs.dank-calendar.enable;
 assert niri.home-manager.users.okhsunrog.programs.dux-files.enable;
-assert niri.home-manager.users.okhsunrog.programs.dsearch.enable;
+assert !niri.home-manager.users.okhsunrog.programs.dsearch.enable;
+assert !(niri.home-manager.users.okhsunrog.systemd.user.services ? dsearch);
 assert !(niri.systemd.user.services ? dms);
 assert niri.xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" == "dfiles";
 assert lib.all (

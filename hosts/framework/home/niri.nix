@@ -138,11 +138,8 @@ in
     enable = true;
     systemd.enable = true;
   };
-  programs.dsearch.enable = true;
-  systemd.user.services.dsearch = {
-    Unit.PartOf = [ "graphical-session.target" ];
-    Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
-  };
+  # Off: indexing the whole home (kernel trees included) kept a core busy.
+  programs.dsearch.enable = false;
   xdg.enable = true;
   # Keep the settings file writable while pinning the authentication policy.
   # Other preferences remain editable through the Dux UI.
