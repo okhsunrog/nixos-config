@@ -82,6 +82,10 @@ in
     starship
     jq
     yq-go
+    bc
+    sqlite
+    psmisc # fuser, pstree, killall
+    dtc # device tree compiler/decompiler for the phone's DTBs
     tree
     rsync
     curl
