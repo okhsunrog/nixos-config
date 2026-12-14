@@ -115,7 +115,8 @@ pkgs.testers.runNixOSTest {
   testScript = ''
     start_all()
     uplink.wait_for_unit("http.service")
-    uplink.succeed("ip addr add 198.18.0.1/32 dev lo; ip -6 addr add 2001:db8:99::1/128 dev lo")
+    uplink.wait_until_succeeds("ip -4 addr show dev lo | grep -F 198.18.0.1/32")
+    uplink.wait_until_succeeds("ip -6 addr show dev lo | grep -F 2001:db8:99::1/128")
     client.wait_for_unit("multi-user.target")
     client.wait_for_unit("user@1000.service")
     client.wait_for_unit("NetworkManager.service")
