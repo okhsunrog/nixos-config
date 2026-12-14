@@ -16,6 +16,31 @@ owner-signed kernels, initrds and modules.
 bootable system. Restoring root does not restore `/home`. Datasets are mounted
 only through `fileSystems`; a new dataset needs a configuration change.
 
+## User applications
+
+Run `framework-apps switch` as the owner after installing the system or
+changing `apps/`. Both desktops use the same user profile. The system rebuild
+does not install these packages. Keep only public package sources in `apps/`
+because Nix copies this directory into the store, including untracked files.
+
+```sh
+framework-apps build               # check and build without switching
+framework-apps switch              # apply the checked-in versions
+framework-apps update chatgpt      # or solidcraft, rio, zen, ayugram, nixpkgs
+framework-apps update              # all automatic updates
+framework-apps rollback            # previous app-only profile change
+```
+
+Updates edit the recipes or `apps/flake.lock`. Review and commit the diff.
+Yandex needs a [manual codec check](docs/novpn.md). Keep the CLI installed
+with Bun (`bun install -g @openai/codex`) for the Home Manager audio wrapper.
+
+The `framework-apps` entry shares `~/.nix-profile` with individually installed
+tools. Rollback refuses to change unrelated entries. It leaves Git untouched,
+so restore the desired pins before the next switch. Use `nix profile history`
+to inspect generations. For a remote compilation, follow `framework-heavy log -f`
+and retry `framework-apps switch` once it finishes.
+
 ## Rebuilding
 
 Run as your normal user, never with sudo; the script asks for sudo where needed:
@@ -32,7 +57,7 @@ framework-rebuild build    # build only
 kernel modules, prepares and signs the zbm-rs EFI image and publishes the new
 generation. Plain `nixos-rebuild` skips the signing steps.
 
-Long compilations (the kernel, AyuGram, Floppa and others) run on Mira:
+Long compilations (the kernel, Floppa and others) run on Mira:
 `framework-rebuild` stops when one is missing and `framework-heavy build`
 starts it there. See [heavy builds](docs/heavy-builds.md).
 
@@ -43,12 +68,8 @@ starts it there. See [heavy builds](docs/heavy-builds.md).
 - Inputs pinned to a commit or tag in `flake.nix` (`niri-upstream`, `zbm-rs`,
   `zbm-rescue`, `insyde-src`, the `dux-*` suite): change the revision or tag in
   the URL, then `nix flake update NAME`.
-- Packages pinned in `packages/` (SolidCraft, ChatGPT, Yandex, private
-  artifacts): change version and hash in the file.
-- AyuGram and Floppa are built with their own Nixpkgs, `nixpkgs-apps`, so a
-  system update does not rebuild them. Changing its revision in `flake.nix`
-  rebuilds both; `nix flake update` also rebuilds Floppa when its repository
-  has new commits.
+- For private artifacts, edit the version and hash in `packages/`.
+- Floppa uses a separate Nixpkgs pin to avoid rebuilding on system updates.
 
 Commit, then rebuild.
 
@@ -69,7 +90,7 @@ After updating `niri-upstream`, fix any patch conflicts and run
 **Rio** is built from the `nixos-main-with-fixes` branch of
 [okhsunrog/rio](https://github.com/okhsunrog/rio/tree/nixos-main-with-fixes):
 upstream main plus PRs #1957 and #1964. After updating the branch, run
-`nix flake update rio-src`.
+`framework-apps update rio`.
 
 ## Signing keys
 

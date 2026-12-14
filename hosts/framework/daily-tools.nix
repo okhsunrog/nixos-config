@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  zen-browser,
   ...
 }:
 let
@@ -16,20 +15,10 @@ in
     networkmanager-openconnect
   ];
 
-  # First migration slice: applications actually present on the Arch host.
+  # Shared tools and desktop components. Personal applications live in apps/.
   # Project-specific SDKs/libraries belong in project devShells.
   environment.systemPackages = with pkgs; [
-    zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta
-    # Keep the command name used by shell scripts; use the package's desktop ID.
-    (pkgs.writeShellScriptBin "zen-browser" ''exec zen-beta "$@"'')
-    # Daily desktop, documents and communication. Firefox is enabled by the corporate VKey module.
-    google-chrome
-    ayugram-desktop
-    keepassxc
-    nextcloud-client
-    easyeffects
-    libreoffice
-    mpv
+    (pkgs.writeShellScriptBin "framework-apps" ''exec /etc/nixos/scripts/framework-apps.sh "$@"'')
     kdePackages.ark
     kdePackages.gwenview
     kdePackages.okular
@@ -39,16 +28,7 @@ in
     kdePackages.filelight
 
     # Editors, version control and general development tools.
-    vscode
-    code-cursor
-    zed-editor
-    jetbrains-toolbox
-    codex
     git-lfs
-    git-filter-repo
-    delta
-    gh
-    glab
     rustup
     gcc
     clang
@@ -68,7 +48,6 @@ in
     pnpm
     go
     shellcheck
-    ruff
 
     # Terminal essentials and file transfer.
     ripgrep
@@ -102,7 +81,6 @@ in
 
     # Android/USB/serial work and network diagnosis. VPN profiles are separate.
     android-tools # systemd's 70-uaccess.rules grants ADB/fastboot USB access.
-    scrcpy
     dfu-util
     tio
     usbutils

@@ -46,10 +46,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.dank-qml-common.follows = "dux-shell/dank-qml-common";
     };
-    rio-src = {
-      url = "github:okhsunrog/rio/nixos-main-with-fixes";
-      flake = false;
-    };
     niri-upstream = {
       url = "github:niri-wm/niri/fcbc971cf49a987b1e8d5ff1d64da6b1f61a1787";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -66,20 +62,12 @@
       url = "github:okhsunrog/linux-okhsunrog/fb9ff63b4928426ee98f849ccbf0ded133b3bcd0";
       flake = false;
     };
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Arctern's node_modules hash depends on the Bun version in its lock.
     arctern.url = "github:okhsunrog/arctern";
-    # AyuGram and Floppa compile for a long time and are not in any binary
-    # cache. Keep them on this revision so that updating the system Nixpkgs
-    # does not rebuild them; advance it deliberately.
+    # Floppa compiles for a long time and is not in any binary
+    # cache. Keep it on this revision so that updating the system Nixpkgs
+    # does not rebuild it; advance it deliberately.
     nixpkgs-apps.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
-    ayugram-plengine = {
-      url = "git+https://github.com/okhsunrog/AyuGramDesktop-PLEngine?ref=linux-plengine-7.2&submodules=1";
-      inputs.nixpkgs.follows = "nixpkgs-apps";
-    };
     floppa-vpn = {
       url = "github:okhsunrog/floppa-vpn";
       inputs.nixpkgs.follows = "nixpkgs-apps";
@@ -89,7 +77,6 @@
   outputs =
     {
       self,
-      rio-src,
       niri-upstream,
       home-manager,
       dux-shell,
@@ -106,10 +93,8 @@
       zbm-rescue,
       signed-modules,
       insyde-src,
-      zen-browser,
       floppa-vpn,
       arctern,
-      ayugram-plengine,
       nixpkgs-apps,
     }:
     let
@@ -121,7 +106,6 @@
       nixosConfigurations.framework = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = {
-          rio = self.packages.${system}.rio;
           niriPatched = self.packages.${system}.niri;
           inherit
             home-manager
@@ -136,10 +120,8 @@
             signed-modules
             insyde-src
             host-secrets
-            zen-browser
             floppa-vpn
             arctern
-            ayugram-plengine
             ;
         };
         modules = [
@@ -169,14 +151,9 @@
             pkgs.quickshell
           ];
         };
-        rio = import ./packages/rio.nix {
-          inherit pkgs;
-          src = rio-src;
-        };
         installer = pkgs.nixos-install-tools;
         boot-environment-test = zbm-rs.checks.${system}.native-nixos;
         flyline = import ./packages/flyline.nix { inherit pkgs; };
-        solidcraft = import ./packages/solidcraft-bin.nix { inherit pkgs; };
         kwin-mcp-launcher = import ./packages/kwin-mcp-launcher.nix { inherit pkgs; };
         inherit (pkgs) age sops;
       };

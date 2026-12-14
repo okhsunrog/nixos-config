@@ -36,6 +36,8 @@ HEAVY = (
     r"arctern-.*",
     r"niri-[0-9a-f]+",
     r"rio-[0-9].*",
+    r"(zed-editor|libreoffice(-unwrapped)?|webkitgtk|qtwebengine|chromium|llvm|rustc)-[0-9].*",
+    r"orca-slicer(-unwrapped)?-[0-9].*",
     r"(dms-shell|dms-greeter|dux-files|dankcalendar|dsearch|dgop)-[0-9].*",
     r"zbm-rs-[0-9.]+",
     r"zfs-user-.*",
@@ -94,6 +96,8 @@ def parse_dry_run(text):
 
 
 def build_roots(nix_options):
+    if os.environ.get("FRAMEWORK_HEAVY_APPS") == "1":
+        return [run(["nix", "eval", "--raw", f"path:{REPO}/apps#framework-apps.drvPath", *nix_options]).strip()]
     expression = [f"{REPO}#nixosConfigurations.framework", "--apply", ROOTS_EXPRESSION]
     return json.loads(run(["nix", "eval", "--json", *expression, *nix_options]))
 
@@ -230,6 +234,8 @@ def check(options):
         print(f"  {name(derivation)}", file=sys.stderr)
     if available is None:
         print(f"The build server {HOST} is unreachable.", file=sys.stderr)
+    if os.environ.get("FRAMEWORK_HEAVY_APPS") == "1":
+        return 1
     print(
         "Run `framework-heavy build` and rebuild when it has finished, or pass\n"
         "--heavy-local to framework-rebuild to compile them on this laptop.",

@@ -1,8 +1,4 @@
-{
-  pkgs,
-  rio,
-  ...
-}:
+{ pkgs }:
 let
   orcaSlicer = pkgs.symlinkJoin {
     name = "orca-slicer-${pkgs.orca-slicer.version}";
@@ -16,11 +12,4 @@ let
     inherit (pkgs.orca-slicer) meta;
   };
 in
-{
-  environment.systemPackages = [
-    rio
-    (pkgs.callPackage ../../packages/chatgpt.nix { })
-    orcaSlicer
-    (import ../../packages/solidcraft-bin.nix { inherit pkgs; })
-  ];
-}
+orcaSlicer

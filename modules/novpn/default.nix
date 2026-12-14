@@ -57,7 +57,7 @@ let
         ]
         (builtins.readFile ./direct-dns.sh);
   };
-  yandex = import ../../packages/yandex-browser.nix { inherit pkgs; };
+  yandex = "${config.users.users.${cfg.user}.home}/.nix-profile/libexec/yandex";
   yandexProfile = "${config.users.users.${cfg.user}.home}/.config/yandex-browser-novpn";
   widevineHint = pkgs.writeText "yandex-widevine.json" (
     builtins.toJSON { Path = "${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm"; }

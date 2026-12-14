@@ -26,6 +26,10 @@ class FrameworkHeavyTests(unittest.TestCase):
             "arctern-frontend-0.0.0",
             "niri-fcbc971",
             "rio-0.5.28-main-11711ecb",
+            "zed-editor-1.31.0",
+            "libreoffice-26.8.2",
+            "webkitgtk-2.54.2",
+            "orca-slicer-2.5.3",
             "dms-shell-2.1.2+date=2026-11-08_43255a4",
             "dux-files-2.1.2",
             "zbm-rs-0.1.0",
@@ -47,6 +51,8 @@ class FrameworkHeavyTests(unittest.TestCase):
             "zbm-rs-efi-host-only",
             "zbm-rs-nixos-installer",
             "unit-floppa-vpn.service",
+            "framework-apps",
+            "yandex-private",
             "nixos-system-nova-nixos-27.05",
         ):
             self.assertFalse(module.is_heavy(derivation(name)), name)

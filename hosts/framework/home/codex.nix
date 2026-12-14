@@ -6,7 +6,8 @@
     set -eu
     cli="$HOME/.bun/bin/codex"
     if [[ ! -x "$cli" ]]; then
-      cli=/run/current-system/sw/bin/codex
+      echo "Missing $cli. Install @openai/codex with Bun." >&2
+      exit 127
     fi
 
     # Nested invocations inherit the audio mounts.

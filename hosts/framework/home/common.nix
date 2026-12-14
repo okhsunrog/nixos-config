@@ -11,7 +11,6 @@
   programs.home-manager.enable = true;
   xdg.enable = true;
 
-  home.packages = [ pkgs.imv ];
   # Default image viewer for both desktops. mimeapps.list stays a writable file
   # shared with KDE, so set the association with xdg-mime rather than
   # xdg.mimeApps, which would replace the file with a read-only store link.

@@ -10,7 +10,6 @@
     ./secureboot.nix
     ./efi.nix
     ./daily-tools.nix
-    ./personal-packages.nix
     ./arctern.nix
     ./ayugram-plengine.nix
     ./peripherals.nix

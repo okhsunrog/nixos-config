@@ -36,6 +36,10 @@ To compile on the laptop anyway: `framework-rebuild boot --heavy-local`.
 Mira is reached at its LAN address. Set `FRAMEWORK_HEAVY_HOST` to use another
 route.
 
+For application builds, `framework-apps` starts the remote build automatically.
+Use `FRAMEWORK_HEAVY_APPS=1 framework-heavy status` to check the application
+profile separately from the system.
+
 ## Mira
 
 Nix runs in daemon mode with `/nix` on its own dataset, `okdata/nix`.
