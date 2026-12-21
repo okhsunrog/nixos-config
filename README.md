@@ -57,6 +57,10 @@ framework-rebuild build    # build only
 kernel modules, prepares and signs the zbm-rs EFI image and publishes the new
 generation. Plain `nixos-rebuild` skips the signing steps.
 
+After `just local-update` in the Floppa checkout, subsequent rebuilds reuse
+that generation’s immutable local Floppa input. To resume updates from
+`flake.lock`, run `framework-rebuild switch --pinned-floppa`.
+
 Long compilations (the kernel, Floppa and others) run on Mira:
 `framework-rebuild` stops when one is missing and `framework-heavy build`
 starts it there. See [heavy builds](docs/heavy-builds.md).

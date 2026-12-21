@@ -9,7 +9,7 @@ fi
 action=${1:-boot}
 case "$action" in
     boot|switch|build) ;;
-    *) echo "Usage: $0 [boot|switch|build] [--heavy-local] [-- NIX_BUILD_OPTIONS...]" >&2; exit 1 ;;
+    *) echo "Usage: $0 [boot|switch|build] [--heavy-local] [--pinned-floppa] [-- NIX_BUILD_OPTIONS...]" >&2; exit 1 ;;
 esac
 if [[ $action != build && ! -e /etc/NIXOS ]]; then
     echo 'Install boot/switch configurations from NixOS. Use build when preparing from another OS.' >&2
@@ -18,12 +18,30 @@ fi
 if (( $# )); then shift; fi
 heavy=server
 if [[ ${1:-} == --heavy-local ]]; then heavy=local; shift; fi
+floppa=installed
+if [[ ${1:-} == --pinned-floppa ]]; then floppa=pinned; shift; fi
 if [[ ${1:-} == -- ]]; then shift; fi
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo"
 mkdir -p .work
 exec 9>.work/framework-rebuild.lock
 flock -n 9 || { echo 'Another Framework rebuild is already running.' >&2; exit 1; }
+# Keep the installed Floppa build across unrelated rebuilds. An explicit
+# override (just local-update) or --pinned-floppa takes precedence.
+previous_arg=
+for arg in "$@"; do
+    if [[ $previous_arg == --override-input && $arg == floppa-vpn ]]; then
+        floppa=explicit
+    fi
+    previous_arg=$arg
+done
+local_floppa=/nix/var/nix/profiles/system/etc/floppa-local
+if [[ $floppa == installed && -d $local_floppa ]]; then
+    source_path=$(readlink -e "$local_floppa")
+    [[ $source_path == /nix/store/* && -f $source_path/flake.nix ]] || exit 1
+    echo "Keeping local Floppa from $source_path"
+    set -- "$@" --override-input floppa-vpn "path:$source_path"
+fi
 # Root runs uv from the root-owned system profile, never from the user's PATH.
 # Building from another OS falls back to the pinned Nixpkgs store path.
 uv=/run/current-system/sw/bin/uv
