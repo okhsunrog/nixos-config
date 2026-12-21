@@ -28,10 +28,28 @@
     HandleLidSwitchDocked = "ignore";
   };
 
+  # Calendar timers catch up on the RTC wake while user FUSE servers are
+  # frozen. Defer maintenance until systemd-sleep has thawed user.slice.
+  systemd.services = lib.mkMerge [
+    (lib.mkIf config.boot.loader.zbm-rs.hibernation.enable (
+      lib.genAttrs
+        [
+          "fwupd-refresh"
+          "logrotate"
+          "nix-gc"
+          "fstrim"
+          "zpool-trim"
+        ]
+        (_: {
+          after = [ "systemd-suspend-then-hibernate.service" ];
+        })
+    ))
+
+    # virt-what calls `which` to locate its CPUID helper. The packaged TuneD
+    # wrapper supplies virt-what but not which in the service's restricted PATH.
+    { tuned.path = [ pkgs.which ]; }
+  ];
+
   # Use the firmware's DPTF tables; Meteor Lake needs no custom thermal XML.
   services.thermald.enable = true;
-
-  # virt-what calls `which` to locate its CPUID helper. The packaged TuneD
-  # wrapper supplies virt-what but not which in the service's restricted PATH.
-  systemd.services.tuned.path = [ pkgs.which ];
 }
