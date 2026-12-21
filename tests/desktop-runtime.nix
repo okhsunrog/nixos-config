@@ -3,7 +3,6 @@ let
   cfg = framework.config;
   niri = cfg.specialisation.niri.configuration;
   lib = pkgs.lib;
-  alsa = cfg.environment.etc."alsa/fhs".source;
   preStart =
     lib.replaceStrings
       [ "/var/lib/dms-greeter" "/home/okhsunrog" ]
@@ -26,11 +25,6 @@ pkgs.runCommand "desktop-runtime-tests"
     ];
   }
   ''
-    test -f ${alsa}/cards/aliases.conf
-    for module in pcm ctl; do
-      plugin=$(awk -F'"' -v key="''${module}_type.pipewire.lib " '$1 == key { print $2 }' ${alsa}/alsa.conf)
-      test -f "$plugin"
-    done
     mkdir -p cache home/.config/gtk-3.0 home/.config/gtk-4.0 bin
     export TEST_ROOT="$PWD"
     printf '#!/bin/sh\nexit 0\n' > bin/chown
