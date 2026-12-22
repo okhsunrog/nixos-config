@@ -72,6 +72,7 @@ in
     unzip
     zip
     p7zip
+    poppler-utils # pdftotext, pdftoppm: locate pages in large PDFs before OCR
     file
     which
     man-pages
