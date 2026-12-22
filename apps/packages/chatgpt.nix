@@ -4,12 +4,12 @@
   tpm2-tss,
 }:
 let
-  version = "26.1209.41427";
+  version = "26.1215.41732";
   source = {
     inherit version;
     src = {
       url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_${version}_amd64.deb";
-      hash = "sha256-9bFkk/bZ5cVVPviJazPfDib4EBFiZgt1mCgL5cn4KVA=";
+      hash = "sha256-NfSQx8zEgijzQHjR8iYUnNdoswbCAV2OBTixEQEEG6E=";
     };
   };
 in
