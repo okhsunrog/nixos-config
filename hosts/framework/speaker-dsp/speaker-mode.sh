@@ -1,11 +1,19 @@
-# Listening modes for the built-in speakers: raw, dsp, soft. Plugging in
-# headphones, or a reboot, returns to the default (default.nix).
+# Listening modes for the built-in speakers. Plugging in headphones, or a
+# reboot, returns to the default (default.nix).
 blobs=@blobs@
+modes=(raw dsp)
+for directory in "$blobs"/*/; do
+    name=$(basename "$directory")
+    [[ $name =~ ^(raw|dsp|headphones)$ ]] || modes+=("$name")
+done
 card=hw:sofhdadsp
 prefix='Post Mixer Analog Playback'
 
 usage() {
-    echo 'Usage: speaker-mode raw|dsp|soft|toggle|next|status' >&2
+    (
+        IFS='|'
+        echo "Usage: speaker-mode ${modes[*]}|toggle|next|status" >&2
+    )
     exit 1
 }
 
@@ -59,13 +67,15 @@ loaded() {
 }
 
 current() {
+    local name
     if [[ $(control "$prefix MBDRC switch") != on ]]; then
         echo raw
-    elif loaded soft; then
-        echo soft
-    else
-        echo dsp
+        return
     fi
+    for name in "${modes[@]:1}"; do
+        ! loaded "$name" || { echo "$name"; return; }
+    done
+    echo unknown
 }
 
 (($# == 1)) || usage
@@ -76,18 +86,17 @@ mode=$1
 case $mode in
     toggle) if [[ $(current) == dsp ]]; then mode=soft; else mode=dsp; fi ;;
     next)
-        case $(current) in
-            raw) mode=dsp ;;
-            dsp) mode=soft ;;
-            *) mode=raw ;;
-        esac
+        now=$(current)
+        mode=dsp
+        for index in "${!modes[@]}"; do
+            [[ ${modes[index]} != "$now" ]] || mode=${modes[(index + 1) % ${#modes[@]}]}
+        done
         ;;
 esac
-case $mode in
-    status) ;;
-    raw | dsp | soft) load "$mode" ;;
-    *) usage ;;
-esac
+if [[ $mode != status ]]; then
+    [[ " ${modes[*]} " == *" $mode "* ]] || usage
+    load "$mode"
+fi
 result=$(current)
 [[ $mode == status || $result == "$mode" ]] || fail "still $result, $mode did not load"
 report "$result"

@@ -1,6 +1,6 @@
 """Turn tuning.json into SOF IPC4 control blobs: build-blobs.py TUNING OUTDIR
 
-Writes one directory per listening mode (raw, dsp, soft) plus `headphones`. The
+Writes one directory per mode in `trim_db` plus `headphones`. The
 structures come from sof/src/include/user/{eq,fir}.h and
 sof/src/audio/{drc,multiband_drc}; every file starts with the TLV and ABI
 headers that ALSA UCM's cset-tlv expects.
@@ -185,10 +185,9 @@ def main():
     output = pathlib.Path(sys.argv[2])
     modes = {
         "raw": transparent(tuning["trim_db"]["raw"]),
-        "dsp": correction(tuning, "dsp"),
-        "soft": correction(tuning, "soft"),
         "headphones": transparent(),
     }
+    modes |= {name: correction(tuning, name) for name in tuning["trim_db"] if name != "raw"}
     for mode, blobs in modes.items():
         directory = output / mode
         directory.mkdir(parents=True)

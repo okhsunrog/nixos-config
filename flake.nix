@@ -155,6 +155,7 @@
         boot-environment-test = zbm-rs.checks.${system}.native-nixos;
         flyline = import ./packages/flyline.nix { inherit pkgs; };
         kwin-mcp-launcher = import ./packages/kwin-mcp-launcher.nix { inherit pkgs; };
+        speaker-testbench = (import ./hosts/framework/speaker-dsp/sof.nix { inherit pkgs; }).testbench;
         inherit (pkgs) age sops;
       };
       checks.${system} = {
@@ -217,6 +218,7 @@
         agent-root = import ./tests/agent-root.nix { inherit pkgs; };
         secrets = import ./tests/secrets.nix { inherit pkgs sops-nix; };
         corporate = import ./tests/corporate.nix { inherit pkgs; };
+        speaker-dsp = import ./tests/speaker-dsp.nix { inherit pkgs; };
         pantum-duplex = import ./tests/pantum-duplex.nix {
           pkgs = self.nixosConfigurations.framework.pkgs;
         };
