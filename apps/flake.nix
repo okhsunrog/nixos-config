@@ -55,7 +55,6 @@
           google-chrome
           keepassxc
           nextcloud-client
-          easyeffects
           libreoffice
           mpv
           scrcpy
