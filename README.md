@@ -129,5 +129,6 @@ public certificates are in `hosts/framework/public`. The `signed-modules` input
 - [Login, unlock, root access and default boot](docs/session-and-boot.md)
 - [Power management](docs/power-management.md)
 - [Peripherals and printers](docs/peripherals.md)
+- [Speaker correction on the audio DSP](docs/speaker-dsp.md)
 - [Heavy builds on Mira](docs/heavy-builds.md)
 - [ChatGPT](docs/chatgpt.md), [AyuGram with PLEngine](docs/ayugram-plengine.md)

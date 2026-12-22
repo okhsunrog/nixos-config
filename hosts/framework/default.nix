@@ -14,6 +14,7 @@
     ./ayugram-plengine.nix
     ./peripherals.nix
     ./power.nix
+    ./speaker-dsp
     ./secrets.nix
     ./corporate.nix
     ./floppa.nix

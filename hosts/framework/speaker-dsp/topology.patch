@@ -1,0 +1,85 @@
+diff --git a/tools/topology/topology2/cavs-mixin-mixout-efx-hda.conf b/tools/topology/topology2/cavs-mixin-mixout-efx-hda.conf
+index 7fb10e0..bfdd876 100644
+--- a/tools/topology/topology2/cavs-mixin-mixout-efx-hda.conf
++++ b/tools/topology/topology2/cavs-mixin-mixout-efx-hda.conf
+@@ -1,4 +1,5 @@
+ <include/components/tdfb.conf>
++<include/components/micsel.conf>
+ 
+ Define {
+ 	ANALOG_PLAYBACK_PCM		'Analog Playback'
+@@ -240,6 +241,59 @@ Object.Pipeline {
+ 	]
+ }
+ 
++# Stereo matrix and limiter after the multiband DRC
++IncludeByKey.EFX_DRC_COMPONENT {
++        "multiband" {
++                Object.Widget.micsel.1 {
++                        index 2
++                        Object.Control.bytes."1" {
++                                name 'Post Mixer $ANALOG_PLAYBACK_PCM Matrix bytes'
++                                <include/components/micsel/passthrough.conf>
++                        }
++                        num_input_audio_formats 1
++                        num_output_audio_formats 1
++                        Object.Base.input_audio_format [
++                                {
++                                        in_bit_depth            32
++                                        in_valid_bit_depth      32
++                                }
++                        ]
++                        Object.Base.output_audio_format [
++                                {
++                                        out_bit_depth           32
++                                        out_valid_bit_depth     32
++                                }
++                        ]
++                }
++                Object.Widget.drc.1 {
++                        index 2
++                        Object.Control {
++                                bytes."1" {
++                                        name 'Post Mixer $ANALOG_PLAYBACK_PCM Limiter bytes'
++                                        <include/components/drc/passthrough.conf>
++                                }
++                                mixer."1" {
++                                        name 'Post Mixer $ANALOG_PLAYBACK_PCM Limiter switch'
++                                }
++                        }
++                        num_input_audio_formats 1
++                        num_output_audio_formats 1
++                        Object.Base.input_audio_format [
++                                {
++                                        in_bit_depth            32
++                                        in_valid_bit_depth      32
++                                }
++                        ]
++                        Object.Base.output_audio_format [
++                                {
++                                        out_bit_depth           32
++                                        out_valid_bit_depth     32
++                                }
++                        ]
++                }
++        }
++}
++
+ IncludeByKey.HDA_MIC_ENHANCED_CAPTURE {
+         "true" {
+                 Object.Widget.tdfb.1 {
+@@ -376,6 +430,14 @@ IncludeByKey.EFX_DRC_COMPONENT {
+                         }
+                         {
+                                 source 'multiband_drc.2.1'
++                                sink 'micsel.2.1'
++                        }
++                        {
++                                source 'micsel.2.1'
++                                sink 'drc.2.1'
++                        }
++                        {
++                                source 'drc.2.1'
+                                 sink 'dai-copier.HDA.$HDA_ANALOG_DAI_NAME.playback'
+                         }
+                 ]
