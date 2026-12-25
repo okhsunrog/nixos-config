@@ -491,7 +491,7 @@
       "flake": false,
       "locked": {
         "lastModified": 1,
-        "narHash": "sha256-fBDlPnLqU7iusqo/UTzqd4nXXKhXhHIrz/12YRsRdaQ=",
+        "narHash": "sha256-Hqvw9JEDx213HyBbIzxph0HZnSkzEQ1Q7Fijhobijfo=",
         "path": "/var/lib/zbm-rs-public/framework-modules",
         "type": "path"
       },

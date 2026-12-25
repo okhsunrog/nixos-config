@@ -15,9 +15,23 @@ let
   # Systemd with the local suspend-then-hibernate timer fix. It comes from the
   # same Nixpkgs as the systemd module, which adds its own patches to it.
   patchedSystemd = import ../../packages/systemd.nix { inherit pkgs; };
+  # Linux 7.3.11 on the pinned boot Nixpkgs. nixos-unstable is still at 7.3.9,
+  # and newer revisions make linuxPackages_latest 7.4, which neither ZFS 2.4.5
+  # nor the hibernation patches support. Once the pin has it, use linuxPackages_7_3:
+  # 7.3 is an LTS branch (https://www.kernel.org/category/releases.html).
+  kernel = bootPkgs.linux_7_3.override {
+    argsOverride = rec {
+      version = "7.3.11";
+      modDirVersion = version;
+      src = bootPkgs.fetchurl {
+        url = "mirror://kernel/linux/kernel/v7.x/linux-${version}.tar.xz";
+        hash = "sha256-gROyLUDzuXEoPhNOXGZrOtfzh02cHpu8A1bKP/bPxl4=";
+      };
+    };
+  };
   kernelPackages = import "${zbm-rs}/nix/security-kernel.nix" {
     pkgs = bootPkgs;
-    kernelPackages = bootPkgs.linuxPackages_latest;
+    kernelPackages = bootPkgs.linuxPackagesFor kernel;
     # Internal and portable installations share one signed module input. Keep
     # their kernel identical even when the portable profile disables resume.
     hibernationTpmSignature = true;
