@@ -418,11 +418,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796428794,
-        "narHash": "sha256-hLGyOSJM63PoS8AAH2VhRAqvgvwFh3QwqonruZzjiPg=",
+        "lastModified": 1798465808,
+        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "fa2679db0cb0aa07508e4e79edfcc24cb81ce964",
+        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
         "type": "github"
       },
       "original": {
@@ -491,7 +491,7 @@
       "flake": false,
       "locked": {
         "lastModified": 1,
-        "narHash": "sha256-Hqvw9JEDx213HyBbIzxph0HZnSkzEQ1Q7Fijhobijfo=",
+        "narHash": "sha256-o1AA7B6yigwbyTTmg9DCSyMCQ4EB3kAPGwBT9AKKXb4=",
         "path": "/var/lib/zbm-rs-public/framework-modules",
         "type": "path"
       },
@@ -581,17 +581,17 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1796500224,
-        "narHash": "sha256-HGeCRHjn9UnqmRm9w9SLMivKqukSN+U05PN1FDOLiwg=",
+        "lastModified": 1798223276,
+        "narHash": "sha256-XVlqCWDryzuwAI0JELssKKF11nLNyMKpnCa8iJqtvd8=",
         "owner": "okhsunrog",
         "repo": "zbm-rs",
-        "rev": "a9a14d7e8a0bbffe5d46c0b707aac2cd41556422",
+        "rev": "a5b8705c3ca595e715de41c3aae123cec8a47b18",
         "type": "github"
       },
       "original": {
         "owner": "okhsunrog",
         "repo": "zbm-rs",
-        "rev": "a9a14d7e8a0bbffe5d46c0b707aac2cd41556422",
+        "rev": "a5b8705c3ca595e715de41c3aae123cec8a47b18",
         "type": "github"
       }
     }
