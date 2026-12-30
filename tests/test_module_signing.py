@@ -234,6 +234,10 @@ class RebuildStages(unittest.TestCase):
         )
         self.write("bin/sudo", 'exec "$@"')
         self.write("bin/uv", '''
+if [[ $* == *framework-heavy.py* ]]; then
+    echo "heavy $*" >> "$REBUILD_LOG"
+    exit "${FAIL_HEAVY:-0}"
+fi
 echo "preflight $*" >> "$REBUILD_LOG"
 if [[ $* == *system/etc/framework-environments.json* ]]; then
     exit "${FAIL_FINAL_PREFLIGHT:-${FAIL_PREFLIGHT:-0}}"
@@ -278,8 +282,10 @@ exit "${FAIL_CHILD_ACTIVATE:-0}"
             "bin/nix",
             """
 echo "nix $*" >> "$REBUILD_LOG"
-if [[ $1 == build ]]; then
-    if [[ $2 == *frameworkEnvironments ]]; then
+if [[ $1 == eval && $2 == --raw && $3 == *.drvPath ]]; then
+    echo "${3%.drvPath}.drv"
+elif [[ $1 == build ]]; then
+    if [[ $2 == *frameworkEnvironments.drv^out ]]; then
         if [[ $2 == *specialisation* ]]; then
             exit_status=${FAIL_SPECIALISATION:-0}
             if [[ $exit_status != 0 ]]; then exit "$exit_status"; fi
@@ -287,14 +293,17 @@ if [[ $1 == build ]]; then
         else
             ln -sfn "$PWD/parent-system/etc/framework-environments.json" result-environments
         fi
-    elif [[ $2 == *frameworkModuleSigningPlan ]]; then
+    elif [[ $2 == *frameworkModuleSigningPlan.drv^out ]]; then
         ln -sfn "$PWD/plan" result-module-signing
-    elif [[ $2 == *frameworkEfiPlan ]]; then
+    elif [[ $2 == *frameworkEfiPlan.drv^out ]]; then
         ln -sfn "$PWD/plan" result-efi-plan
         exit "${FAIL_EFI_BUILD:-0}"
-    else
+    elif [[ $2 == *system.build.toplevel.drv^out ]]; then
         if [[ ${FAIL_BUILD:-0} != 0 ]]; then exit "$FAIL_BUILD"; fi
         ln -sfn "$PWD/parent-system" result-framework
+    else
+        echo "Unexpected build target $2" >&2
+        exit 1
     fi
 fi
 """,
@@ -327,6 +336,15 @@ fi
             capture_output=True,
             check=False,
         )
+
+    def test_missing_heavy_build_stops_before_local_build_and_signing(self):
+        result = self.run_stage("boot", FAIL_HEAVY="47")
+        self.assertEqual(result.returncode, 47)
+        log = (self.root / "log").read_text()
+        self.assertIn("frameworkEnvironments.drv\n", log)
+        self.assertNotIn("nix build", log)
+        self.assertNotIn("sign\n", log)
+        self.assertNotIn("nix-env", log)
 
     def test_preflight_failure_prevents_signing_and_publication(self):
         result = self.run_stage(FAIL_PREFLIGHT="46")
