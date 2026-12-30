@@ -1,6 +1,7 @@
 # Corporate workstation
 
-`hosts/framework/corporate.nix` enables `modules/corporate`. Programs come from
+The Framework configuration leaves `hosts/framework/corporate.nix` unimported.
+That optional module enables `modules/corporate`. Programs come from
 pinned private Forgejo artifacts; registration secrets come from SOPS. The TPM
 database and VPN profiles stay outside Git and the Nix store.
 

@@ -1,6 +1,6 @@
 # Browsers outside the VPNs
 
-`modules/novpn` lets selected browsers bypass both Floppa and the corporate VPN.
+`modules/novpn` lets selected browsers bypass Floppa and other VPN tunnels.
 
 - `novpn-ff` starts the Firefox `novpn` profile.
 - `novpn-yandex` starts Yandex Browser with its own profile

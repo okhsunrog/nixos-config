@@ -1,5 +1,6 @@
 { config, lib, ... }: {
   imports = [ ../../modules/corporate ];
+  sops.secrets.orbit-environment.mode = "0600";
   services.corporate-workstation = {
     enable = true;
     user = "okhsunrog";

@@ -9,8 +9,9 @@
 
 `framework.enc.json` holds the password hashes, a read-only Forgejo token, the
 Orbit enrollment environment and an encrypted backup of the signing keys. At
-boot sops-nix decrypts the password hashes before user setup and the rest into
-`/run/secrets`. `/root/.netrc` links to the token, so Nix and Git download
+boot sops-nix decrypts the password hashes before user setup and installs the
+Forgejo token into `/run/secrets`. The Orbit environment is only requested by
+the optional corporate module. `/root/.netrc` links to the token, so Nix and Git download
 private inputs without tokens in URLs or derivations.
 
 ## Keys to back up
@@ -20,8 +21,6 @@ private inputs without tokens in URLs or derivations.
 - **Signing keys** (Secure Boot PK/KEK/db, IMA, PCR, sbctl GUID): working copies
   in `/var/lib/secureboot` and `/var/lib/sbctl`, encrypted backup in
   `framework.enc.json`.
-- **Mutable state not covered by home snapshots:** Orbit updater state, NAC
-  registration and the TPM PKCS#11 database.
 
 ## Common tasks
 

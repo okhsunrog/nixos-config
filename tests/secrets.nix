@@ -41,7 +41,7 @@ pkgs.testers.runNixOSTest {
     machine.succeed("grep -Fx 'netrc-file = /root/.netrc' /etc/nix/nix.conf")
     machine.succeed("test $(stat -Lc %a /root/.netrc) = 600")
     machine.succeed("test $(stat -c %a /var/lib/sops-nix) = 700")
-    machine.succeed("test $(cat /run/secrets/orbit-environment) = ORBIT_TEST=disposable")
+    machine.succeed("test ! -e /run/secrets/orbit-environment")
     machine.succeed("test $(stat -c %a /var/lib/sops-nix/key.txt) = 0")
     machine.succeed("test \"$(getent shadow tester | cut -d: -f2)\" = \"$(cat /run/secrets-for-users/tester-password-hash)\"")
     machine.succeed("test $(cat /run/secrets/forgejo-netrc) = test-only-credential")

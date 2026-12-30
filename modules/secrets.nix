@@ -24,8 +24,6 @@
         # private Git input without embedding credentials in its URL.
         path = "/root/.netrc";
       };
-      # Consumed only by the confined Orbit service, outside the Nix store.
-      orbit-environment.mode = "0600";
     };
   };
 

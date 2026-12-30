@@ -16,7 +16,6 @@
     ./power.nix
     ./speaker-dsp
     ./secrets.nix
-    ./corporate.nix
     ./floppa.nix
     ../../modules/novpn
     ../../modules/agent-root
@@ -31,6 +30,30 @@
   networking.hostName = "nova-nixos";
   networking.hostId = "00bab10c";
   networking.networkmanager.enable = true;
+  # Keep the DNS and firewall backends used by Floppa and novpn.
+  services.resolved.enable = true;
+  networking.networkmanager.dns = "systemd-resolved";
+  services.firewalld.enable = true;
+  networking.nftables.enable = true;
+  networking.firewall = {
+    enable = true;
+    backend = "firewalld";
+    checkReversePath = "loose";
+  };
+  programs.firefox.enable = true;
+  security.audit = {
+    enable = true;
+    backlogLimit = 8192;
+  };
+  security.auditd = {
+    enable = true;
+    settings = {
+      max_log_file = 64;
+      num_logs = 8;
+      max_log_file_action = "ROTATE";
+      log_group = "root";
+    };
+  };
   # Keep Arch's Wi-Fi profile bindings valid for this built-in adapter.
   systemd.network.links."10-framework-wifi" = {
     matchConfig.PermanentMACAddress = "8c:f8:c5:74:b2:56";
@@ -84,6 +107,8 @@
   zramSwap.memoryPercent = 25;
   environment.systemPackages = with pkgs; [
     git
+    nssTools
+    tpm2-tools
   ];
   nix.settings.experimental-features = [
     "nix-command"
